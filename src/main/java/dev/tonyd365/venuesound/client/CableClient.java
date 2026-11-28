@@ -90,7 +90,7 @@ public final class CableClient {
             int nl = buf.readVarInt();
             java.util.List<Cable.Label> labels = new java.util.ArrayList<>(nl);
             for (int i = 0; i < nl; i++) {
-                labels.add(new Cable.Label(buf.readVarInt(), buf.readUtf(64)));
+                labels.add(new Cable.Label(buf.readVarInt(), buf.readUtf(64), buf.readInt()));
             }
             client.execute(() -> {
                 View v = CABLES.get(id);
@@ -203,7 +203,7 @@ public final class CableClient {
             }
             Vec3[] p = positions(v, 1F, mc);
             for (int i = 0; i < v.labels.size(); i++) {
-                Vec3 q = labelPos(v, p, v.labels.get(i)).add(0, 0.12, 0);
+                Vec3 q = labelPos(v, p, v.labels.get(i)).add(0, 0.1, 0);
                 double t = q.subtract(eye).dot(look);
                 if (t > 0 && t < bestT && eye.add(look.scale(t)).distanceTo(q) < 0.22) {
                     bestT = t;
@@ -214,7 +214,11 @@ public final class CableClient {
         return best;
     }
 
-    /** Text entry for a new Line Label. */
+    /** Tag colours offered when a label is put on (the last one picked is remembered). */
+    private static final int[] TAG_COLOURS = {Cable.Label.BLUE, 0xE8C547, 0xD8443A, 0x4CB050, 0xF08A24, 0x9B59D0, 0xF06FA8, 0xF2EEE2, 0x2B2B30};
+    private static int colour;
+
+    /** Text entry for a new Line Label: its text and tag colour. */
     private static final class LabelScreen extends net.minecraft.client.gui.screens.Screen {
         private final int id, node;
         private net.minecraft.client.gui.components.EditBox box;
@@ -239,8 +243,18 @@ public final class CableClient {
             }
             addRenderableWidget(box);
             setInitialFocus(box);
+            addRenderableWidget(net.minecraft.client.gui.components.Button.builder(colourName(), b -> {
+                colour = (colour + 1) % TAG_COLOURS.length;
+                b.setMessage(colourName());
+            }).bounds(width / 2 - 100, height / 2 + 16, 96, 20).build());
             addRenderableWidget(net.minecraft.client.gui.components.Button.builder(net.minecraft.network.chat.CommonComponents.GUI_DONE, b -> done())
-                    .bounds(width / 2 - 50, height / 2 + 16, 100, 20).build());
+                    .bounds(width / 2 + 4, height / 2 + 16, 96, 20).build());
+        }
+
+        private Component colourName() {
+            int rgb = TAG_COLOURS[colour];
+            return Component.translatable("screen.venuesound.label_colour")
+                    .append(Component.literal(" \u2588\u2588").withStyle(s -> s.withColor(rgb)));
         }
 
         private void done() {
@@ -250,6 +264,7 @@ public final class CableClient {
                 buf.writeVarInt(id);
                 buf.writeVarInt(node);
                 buf.writeUtf(t, 64);
+                buf.writeInt(TAG_COLOURS[colour]);
                 ClientNet.send(CablePackets.LABEL, buf);
             }
             onClose();
@@ -450,26 +465,83 @@ public final class CableClient {
                 int k = Math.max(0, Math.min(v.last(), l.node()));
                 Vec3 along = p[Math.min(v.last(), k + 1)].subtract(p[Math.max(0, k - 1)]);
                 Vec3 ax = along.lengthSqr() < 1e-8 ? new Vec3(1, 0, 0) : along.normalize();
-                // a white sleeve round the cable, and a flag standing up from it
-                cylinder(vc, m, at.subtract(ax.scale(0.07)), at.add(ax.scale(0.07)), 0.055, 0.055, 0xF2EEE2, true, true);
-                tags.add(new Object[] {at, l.text()});
+                // a hook-and-loop strap round the cable with a flat tab sticking out of it
+                Vec3 up = new Vec3(0, 1, 0);
+                Vec3 r = up.subtract(ax.scale(up.dot(ax)));
+                r = r.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0).subtract(ax.scale(ax.x)).normalize() : r.normalize();
+                Vec3 n = ax.cross(r).normalize();
+                int rgb = l.color();
+                cylinder(vc, m, at.subtract(ax.scale(TAG_W / 2)), at.add(ax.scale(TAG_W / 2)), 0.042, 0.042, rgb, true, true);
+                tab(vc, m, at, ax, r, n, rgb);
+                tags.add(new Object[] {at, ax, r, n, l});
             }
         }
         for (Object[] tg : tags) {
-            Vec3 at = (Vec3) tg[0];
-            String text = (String) tg[1];
-            pose.pushPose();
-            pose.translate(at.x, at.y + 0.18, at.z);
-            pose.mulPose(ctx.camera().rotation());
-            float k = 0.012F;
-            pose.scale(-k, -k, k);
-            net.minecraft.client.gui.Font font = mc.font;
-            float w = font.width(text) / 2F;
-            font.drawInBatch(text, -w, 0, 0xFF1B1B1E, false, pose.last().pose(), buffers,
-                    net.minecraft.client.gui.Font.DisplayMode.NORMAL, 0xF0F2EEE2, 0xF000F0);
-            pose.popPose();
+            tagText(m, buffers, mc.font, (Vec3) tg[0], (Vec3) tg[1], (Vec3) tg[2], (Vec3) tg[3], (Cable.Label) tg[4]);
         }
         pose.popPose();
+    }
+
+    /** Tag size (blocks): width along the cable, and how far the tab sticks out. */
+    private static final double TAG_W = 0.08, TAG_L = 0.2, TAG_R0 = 0.03;
+
+    /** The flat tab: a strip from the strap out to a rounded end, both faces. */
+    private static void tab(VertexConsumer vc, Matrix4f m, Vec3 at, Vec3 ax, Vec3 r, Vec3 n, int rgb) {
+        double h = TAG_W / 2, straight = TAG_L - h;
+        Vec3 base = at.add(r.scale(TAG_R0));
+        Vec3 a = base.subtract(ax.scale(h)), b = base.add(ax.scale(h));
+        Vec3 c = b.add(r.scale(straight)), d = a.add(r.scale(straight));
+        int front = shade(rgb, n), back = shade(rgb, n.scale(-1));
+        quad(vc, m, a, b, c, d, front);
+        quad(vc, m, d, c, b, a, back);
+        Vec3 centre = base.add(r.scale(straight));
+        int seg = 6;
+        for (int i = 0; i < seg; i++) {
+            double t0 = Math.PI * i / seg, t1 = Math.PI * (i + 1) / seg;
+            Vec3 p0 = centre.add(ax.scale(h * Math.cos(t0))).add(r.scale(h * Math.sin(t0)));
+            Vec3 p1 = centre.add(ax.scale(h * Math.cos(t1))).add(r.scale(h * Math.sin(t1)));
+            quad(vc, m, centre, p0, p1, centre, front);
+            quad(vc, m, centre, p1, p0, centre, back);
+        }
+    }
+
+    /** The label's text printed on both faces of the tab, along it, one or two lines. */
+    private static void tagText(Matrix4f m, MultiBufferSource buffers, net.minecraft.client.gui.Font font, Vec3 at, Vec3 ax, Vec3 r, Vec3 n,
+                                Cable.Label l) {
+        String text = l.text();
+        java.util.List<String> lines = new java.util.ArrayList<>(java.util.List.of(text));
+        int sp = text.indexOf(' ', text.length() / 2 - 1);
+        if (sp < 0) {
+            sp = text.lastIndexOf(' ');
+        }
+        if (font.width(text) > 60 && sp > 0) {
+            lines = java.util.List.of(text.substring(0, sp), text.substring(sp + 1));
+        }
+        int tw = 1;
+        for (String s : lines) {
+            tw = Math.max(tw, font.width(s));
+        }
+        double room = TAG_L - 0.03, tall = TAG_W * 0.8;
+        float s = (float) Math.min(room / tw, tall / (lines.size() * 9.0));
+        int rgb = l.color();
+        double lum = 0.299 * (rgb >> 16 & 255) + 0.587 * (rgb >> 8 & 255) + 0.114 * (rgb & 255);
+        int ink = lum > 140 ? 0xFF1B1B1E : 0xFFF5F5F5;
+        Vec3 mid = at.add(r.scale(TAG_R0 + 0.01 + room / 2));
+        for (int side = 0; side < 2; side++) {
+            Vec3 normal = side == 0 ? n : n.scale(-1);
+            // text x runs out along the tab; y (down) across it, so each face reads the right way round
+            Vec3 x = r.scale(s);
+            Vec3 y = (side == 0 ? ax.scale(-1) : ax).scale(s);
+            Vec3 o = mid.add(normal.scale(0.004)).subtract(x.scale(tw / 2.0)).subtract(y.scale(lines.size() * 9 / 2.0));
+            Matrix4f basis = new Matrix4f((float) x.x, (float) x.y, (float) x.z, 0, (float) y.x, (float) y.y, (float) y.z, 0,
+                    (float) normal.x, (float) normal.y, (float) normal.z, 0, (float) o.x, (float) o.y, (float) o.z, 1);
+            Matrix4f tm = new Matrix4f(m).mul(basis);
+            for (int i = 0; i < lines.size(); i++) {
+                String line = lines.get(i);
+                font.drawInBatch(line, (tw - font.width(line)) / 2F, i * 9, ink, false, tm, buffers,
+                        net.minecraft.client.gui.Font.DisplayMode.POLYGON_OFFSET, 0, 0xF000F0);
+            }
+        }
     }
 
     private static final Vec3 LIGHT = new Vec3(0.35, 1, 0.55).normalize();

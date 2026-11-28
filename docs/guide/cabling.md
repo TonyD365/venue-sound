@@ -49,8 +49,9 @@ constraints) and every player sees the same cable, eased smoothly between update
 
 A **Line Label** (paper + string, makes 4) marks a cable, like tape on a real XLR run.
 
-- Hold it and right-click **any point** of a cable, type the text (up to 32 characters), press
-  Enter. One item makes one label; a cable can carry as many labels as you like.
+- Hold it and right-click **any point** of a cable, type the text (up to 32 characters), pick the
+  tag colour with the Colour button, press Enter. The label is a small strap round the cable with a
+  flat tab, the text printed on both sides; it stays put and doesn't turn to face anyone. One item makes one label; a cable can carry as many labels as you like.
 - **Sneak + right-click a label twice** to take it off. Outside creative it drops as an item.
   Coiling a cable up gives its labels back.
 - Labels are saved with the world on the server and every player sees them.

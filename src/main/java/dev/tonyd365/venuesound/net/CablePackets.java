@@ -70,7 +70,8 @@ public final class CablePackets {
         Net.receive(LABEL, (server, player, buf) -> {
             int id = buf.readVarInt(), node = buf.readVarInt();
             String text = buf.readUtf(64);
-            server.execute(() -> manager(player).addLabel(player, id, node, text));
+            int color = buf.readInt();
+            server.execute(() -> manager(player).addLabel(player, id, node, text, color));
         });
         Net.receive(UNLABEL, (server, player, buf) -> {
             int id = buf.readVarInt(), index = buf.readVarInt();
@@ -125,6 +126,7 @@ public final class CablePackets {
         for (Cable.Label l : c.labels) {
             buf.writeVarInt(l.node());
             buf.writeUtf(l.text(), 64);
+            buf.writeInt(l.color());
         }
         Net.send(player, STATE, buf);
     }
