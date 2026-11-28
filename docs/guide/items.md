@@ -264,7 +264,7 @@ ceiling, to a console IN.
 
 ### Wired Condenser Microphone
 
-<img src="../images/items/wired_mic-icon.png" alt="Wired Condenser Microphone icon" width="64">
+<img src="../images/items/wired_mic-icon.png" alt="Wired Condenser Microphone icon" width="64"> <img src="../images/items/wired_mic.jpg" alt="Wired Condenser Microphone  in the world" width="480">
 
 A handheld condenser mic on a cable. Drag the **female** end of an XLR cable, hold the mic in
 your main hand and right-click to plug the cable into it; plug the other end into a console IN
@@ -1069,7 +1069,7 @@ P = any Planks, W = Black Wool, C = Redstone Comparator.
 
 ### TRS Extension Cable
 
-<img src="../images/items/trs_extension-icon.png" alt="TRS Extension Cable icon" width="64">
+<img src="../images/items/trs_extension-icon.png" alt="TRS Extension Cable icon" width="64"> <img src="../images/items/trs_extension.jpg" alt="TRS Extension Cable  in the world" width="480">
 
 A 1/4" TRS cable with a jack socket on one end and a plug on the other: plug an audio cable's
 plug into it to make the run longer.
@@ -1080,7 +1080,7 @@ plug into it to make the run longer.
 
 ### XLR Extension Cable
 
-<img src="../images/items/xlr_extension-icon.png" alt="XLR Extension Cable icon" width="64">
+<img src="../images/items/xlr_extension-icon.png" alt="XLR Extension Cable icon" width="64"> <img src="../images/items/xlr_extension.jpg" alt="XLR Extension Cable  in the world" width="480">
 
 A short XLR cable, female to male, for patching and for extending another XLR cable. Phantom
 power passes through it.
@@ -1092,6 +1092,8 @@ power passes through it.
 ### Adapters and couplers
 
 <img src="../images/items/adapter_xlr_trs-icon.png" alt="Adapter icon" width="64"> <img src="../images/items/speakon_coupler-icon.png" alt="Speakon Coupler icon" width="64">
+
+<img src="../images/items/adapter_xlr_trs.jpg" alt="Adapters XLR→TRS" width="320"> <img src="../images/items/adapter_xlr_ff.jpg" alt="Adapters XLR F-F" width="320"> <img src="../images/items/speakon_coupler.jpg" alt="Adapters Speakon" width="320">
 
 Small rigid parts with a different end on each side. Right-click a socket, a surface or a
 cable's head with one to put it on; right-click it to drag it, sneak + right-click to pick it up.

@@ -30,15 +30,17 @@ CJK = next((str(p) for p in Path("/System/Library/AssetsV2").glob("*/*/AssetData
 # (from s, to s, English, Chinese): follows the shots in FilmMode (frame = tick - 2)
 SUBS = [
     (5.0, 10.0, "Wireless mics on 16 channels, into a receiver", "16 通道无线话筒，信号进入接收器"),
-    (10.0, 16.0, "Cables plugged socket to socket: XLR, TRS, Speakon", "插头对插孔：XLR、TRS、Speakon，和真设备一样"),
-    (16.0, 25.0, "Every fader, knob and button works, with live meters", "每个推子、旋钮、按钮都能用，电平表实时跳动"),
+    (10.0, 16.0, "Real cables with real plugs: XLR, TRS, Speakon", "真实的线缆和插头：XLR、TRS、Speakon"),
+    (16.0, 25.0, "Faders like a real desk: 0 dB three quarters up", "推子和真调音台一样：0 dB 在四分之三处"),
     (25.0, 30.0, "Sockets on the rear like a real desk, +48V phantom power", "插孔在背面，像真调音台；还有 +48V 幻象电源"),
     (30.0, 36.0, "Amplifiers, EQ, compressors, effects, crossovers", "功放、均衡器、压缩器、效果器、分频器"),
-    (36.0, 41.0, "Floor wedges, in-ear monitors and a crew intercom", "地板返听、入耳监听、工作人员内通"),
-    (41.0, 47.0, "Run the console from a tablet over OSC", "用平板通过 OSC 遥控调音台"),
+    (36.0, 42.0, "A wired condenser mic in your hand, on +48V", "手持有线电容话筒，由 +48V 供电"),
+    (42.0, 47.0, "Extension cables and adapters join any two plugs", "延长线和转接头，什么插头都能接"),
+    (47.0, 52.0, "Floor wedges, in-ear monitors and a crew intercom", "地板返听、入耳监听、工作人员内通"),
+    (52.0, 58.0, "Run the console from a tablet over OSC", "用平板通过 OSC 遥控调音台"),
 ]
 TITLE = (0.3, 4.8)
-END = 47.0
+END = 58.0
 
 
 def font(path: str, size: int, index: int = 0) -> ImageFont.FreeTypeFont:
@@ -78,7 +80,7 @@ def overlay(im: Image.Image, t: float, total: float) -> Image.Image:
     if k > 0:
         d.rectangle([0, 0, W, H], fill=(12, 12, 14, int(185 * k)))
         ft, fs, fz = font(LATIN, 84), font(LATIN_REG, 30), font(CJK, 30)
-        lines = [("VenueSound", ft, GOLD, 200), ("Fabric 1.20.1  ·  Simple Voice Chat", fs, (255, 255, 255), 320),
+        lines = [("VenueSound", ft, GOLD, 200), ("Fabric 1.20.1 · 1.21.1  ·  Simple Voice Chat", fs, (255, 255, 255), 320),
                  ("Download: Modrinth  ·  CurseForge  ·  GitHub", fs, (255, 255, 255), 372),
                  ("github.com/TonyD365/venue-sound", fs, (200, 200, 205), 424),
                  ("免费下载 · 开源 · 支持中文", fz, GOLD, 490)]

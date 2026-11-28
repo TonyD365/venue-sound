@@ -6,6 +6,11 @@ import dev.tonyd365.venuesound.block.AudioNodeBlockEntity;
 import dev.tonyd365.venuesound.block.CableType;
 import dev.tonyd365.venuesound.block.DeviceBlock;
 import dev.tonyd365.venuesound.block.MixerBlockEntity;
+import dev.tonyd365.venuesound.block.MixerLayout;
+import dev.tonyd365.venuesound.block.PortLayout;
+import dev.tonyd365.venuesound.cable.Cable;
+import dev.tonyd365.venuesound.cable.CableManager;
+import net.minecraft.server.level.ServerPlayer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -78,13 +83,20 @@ public final class FilmMode {
                 new Move(100, v(-1.5, 2.2, 3.4), v(3.5, 2.0, 3.6), v(0.5, 1.2, 5.2), v(2.0, 1.2, 5.2)),
                 // 600-720: the rack
                 new Move(120, v(-10, 2.6, 13.5), v(-1, 2.4, 13.5), v(-9, 1.2, 10.5), v(-1, 1.2, 10.5)),
-                // 720-820: monitors and intercom on stage
+                // 720-840: a singer on stage with the wired condenser mic (third person, see SINGER)
+                new Move(120, v(0, 0, 0), v(0, 0, 0), v(0, 0, 0), v(0, 0, 0)),
+                // 840-940: an XLR cable joined to an extension, and adapters, on the floor
+                new Move(100, v(4.0, 1.1, 2.6), v(1.2, 0.9, 2.5), v(2.9, 0.05, 1.0), v(1.6, 0.05, 0.6)),
+                // 940-1040: monitors and intercom on stage
                 new Move(100, v(4, 3.2, -2.5), v(-2, 2.8, -3.0), v(1, 1.6, -6.5), v(-1, 1.5, -6.5)),
-                // 820-940: the desk again, run from outside (OSC): faders move by themselves
+                // 1040-1160: the desk again, run from outside (OSC): faders move by themselves
                 new Move(120, v(3.5, 4.4, 11), v(-2.5, 4.4, 11), v(0.8, 1.2, 6.4), v(0.8, 1.2, 6.4)),
-                // 940-1040: pull back over the whole venue
+                // 1160-1260: pull back over the whole venue
                 new Move(100, v(4, 9, 18), v(14, 22, 34), v(0, 1, -2), stageC));
     }
+
+    /** The singer shot's ticks: the player stands on stage holding the wired mic, seen from the front. */
+    private static final int SINGER = 720, SINGER_END = 840;
 
     private static Vec3 v(double x, double yy, double z) {
         return new Vec3(x, y + yy, z);
@@ -95,6 +107,11 @@ public final class FilmMode {
     private static void tick(Minecraft mc) {
         tick++;
         mc.options.pauseOnLostFocus = false;
+        // no Minecraft music while shooting
+        mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MUSIC).set(0.0);
+        if (stage == 0 && tick % 200 == 0) {
+            VenueSound.LOGGER.info("film: waiting on {}", mc.screen);
+        }
         if (stage == 0 && mc.screen instanceof TitleScreen && tick > 40) {
             stage = 1;
             LevelSettings settings = new LevelSettings("venuesound-film", GameType.CREATIVE, false, Difficulty.PEACEFUL,
@@ -111,7 +128,7 @@ public final class FilmMode {
             return;
         }
         if (stage == 2) {
-            if (built && tick > 80) {
+            if (built && tick > 220) { // cables settle first
                 stage = 3;
                 tick = 0;
                 new File(mc.gameDirectory, "screenshots/film").mkdirs();
@@ -146,13 +163,22 @@ public final class FilmMode {
         Vec3 d = look.subtract(cam);
         float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
         float pitch = (float) Math.toDegrees(Math.atan2(-d.y, Math.sqrt(d.x * d.x + d.z * d.z)));
+        boolean singer = t >= SINGER && t < SINGER_END;
+        mc.options.setCameraType(singer ? net.minecraft.client.CameraType.THIRD_PERSON_FRONT : net.minecraft.client.CameraType.FIRST_PERSON);
+        if (singer) {
+            // stand on stage facing the audience; the front camera swings slowly round
+            cam = new Vec3(2.5, y + 1 + 1.62, -7.5);
+            yaw = (float) (-28 + 56 * k);
+            pitch = 8;
+        }
         if (t == start) {
             Vec3 c = cam;
+            float fy = yaw, fp = pitch;
             mc.getSingleplayerServer().execute(() -> {
                 var sp = mc.getSingleplayerServer().getPlayerList().getPlayers().get(0);
                 sp.getAbilities().flying = true;
                 sp.onUpdateAbilities();
-                sp.teleportTo(sp.serverLevel(), c.x, c.y - 1.62, c.z, yaw, pitch);
+                sp.teleportTo(sp.serverLevel(), c.x, c.y - 1.62, c.z, fy, fp);
             });
         }
         mc.player.getAbilities().flying = true;
@@ -180,42 +206,37 @@ public final class FilmMode {
     /** What happens in the venue at each tick: cables plugged in, faders moving, meters. */
     private static void events(Minecraft mc, int t) {
         var server = mc.getSingleplayerServer();
-        if (t == 140) {
-            server.execute(() -> link(server.overworld(), receiver, 0, console, 0, CableType.XLR, true));
-        }
-        if (t == 150) {
-            server.execute(() -> link(server.overworld(), standMic, 0, console, 1, CableType.XLR, true));
-        }
-        if (t == 215) {
+        if (t == SINGER) {
             server.execute(() -> {
-                link(server.overworld(), console, 0, amp, 0, CableType.XLR, false);
-                link(server.overworld(), console, 1, amp, 1, CableType.XLR, false);
+                var sp = server.getPlayerList().getPlayers().get(0);
+                sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Registration.WIRED_MIC));
+                Cable c = CableManager.get(server.overworld()).cable(micCable);
+                if (c != null) {
+                    CableManager.get(server.overworld()).testMic(sp, c, 0);
+                }
             });
         }
-        if (t == 240) {
-            server.execute(() -> {
-                link(server.overworld(), amp, 0, paLeft, 0, CableType.SPEAKER, false);
-                link(server.overworld(), amp, 2, paRight, 0, CableType.SPEAKER, false);
-            });
-        }
-        if (t == 260) {
-            server.execute(() -> link(server.overworld(), console, 3, iem, 0, CableType.AUDIO, false));
+        if (t == SINGER_END - 2) {
+            // put the mic down before the camera flies off: the cable would pull the player along
+            server.execute(() -> server.getPlayerList().getPlayers().get(0)
+                    .setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY));
         }
         // faders: a slow ride on the console close-up, then "OSC" moving several at once
-        if ((t >= 320 && t < 500) || (t >= 820 && t < 940)) {
+        if ((t >= 320 && t < 500) || (t >= 1040 && t < 1160)) {
             double ph = (t - 320) / 20.0;
             server.execute(() -> {
                 if (server.overworld().getBlockEntity(console) instanceof MixerBlockEntity mx) {
-                    mx.set("fader.0", (float) (1.0 + 0.6 * Math.sin(ph * 0.9)));
-                    mx.set("fader.1", (float) (0.9 + 0.5 * Math.sin(ph * 0.7 + 1)));
+                    // channel 1 rides round the gold 0 dB mark, three quarters up; channel 2 sits on it
+                    mx.set("fader.0", (float) MixerLayout.faderGain(0.75 + 0.14 * Math.sin(ph * 0.9)));
+                    mx.set("fader.1", 1.0F);
                     mx.set("high.0", (float) Math.round(6 * Math.sin(ph * 0.5)) * 2F);
                     mx.set("aux1.0", (float) (0.5 + 0.5 * Math.sin(ph * 0.6)));
-                    if (t >= 820) {
+                    if (t >= 1040) {
                         for (int s = 2; s < 8; s++) {
-                            mx.set("fader." + s, (float) (1.0 + 0.7 * Math.sin(ph * 0.8 + s)));
+                            mx.set("fader." + s, (float) MixerLayout.faderGain(0.7 + 0.2 * Math.sin(ph * 0.8 + s)));
                         }
-                        mx.set("main.l", (float) (1.1 + 0.3 * Math.sin(ph * 0.5)));
-                        mx.set("main.r", (float) (1.1 + 0.3 * Math.sin(ph * 0.5)));
+                        mx.set("main.l", (float) MixerLayout.faderGain(0.75 + 0.06 * Math.sin(ph * 0.5)));
+                        mx.set("main.r", (float) MixerLayout.faderGain(0.75 + 0.06 * Math.sin(ph * 0.5)));
                     }
                 }
             });
@@ -284,6 +305,7 @@ public final class FilmMode {
         iem = new BlockPos(-3, y + 1, -9);
         place(level, Registration.IEM_TRANSMITTER, iem, Direction.SOUTH);
         place(level, Registration.STAGE_BOX, new BlockPos(3, y + 1, -10), Direction.SOUTH);
+        cables(level);
         built = true;
     }
 
@@ -296,13 +318,52 @@ public final class FilmMode {
         block.setPlacedBy(level, pos, state, null, ItemStack.EMPTY);
     }
 
-    private static void link(ServerLevel level, BlockPos from, int fromPort, BlockPos to, int toPort, CableType type, boolean mixerInput) {
-        if (!(level.getBlockEntity(from) instanceof AudioNodeBlockEntity src)) {
-            return;
+    /**
+     * Lays the physical cables: each starts as a coil on the floor at {@code lay}, then both heads
+     * are plugged in and the rope settles before filming starts.
+     */
+    private static void cables(ServerLevel level) {
+        ServerPlayer sp = level.getServer().getPlayerList().getPlayers().get(0);
+        CableManager mgr = CableManager.get(level);
+        // the held heads drop where the player stands: in front of the stage, framed by the join shot
+        sp.teleportTo(level, 1.5, y, 0.5, 0, 0);
+        cable(level, sp, CableType.XLR, receiver, 0, console, 0, v(7.5, 0, 7.8));
+        cable(level, sp, CableType.XLR, console, 0, amp, 0, v(3, 0, 7.8));
+        cable(level, sp, CableType.XLR, console, 1, amp, 1, v(3.5, 0, 7.8));
+        cable(level, sp, CableType.SPEAKER, amp, 0, paLeft, 0, v(-8.5, 0, -3.5));
+        cable(level, sp, CableType.SPEAKER, amp, 2, paRight, 0, v(8.5, 0, -3.5));
+        cable(level, sp, CableType.AUDIO, console, 3, iem, 0, v(-2.5, 1, -7.5));
+        // stand mic -> XLR cable -> joined to an XLR extension -> console IN 2
+        Cable a = mgr.create(sp, new ItemStack(Registration.XLR_CABLE), CableType.XLR, standMic.below(), Direction.UP, v(0.5, 1, -7.2));
+        Cable b = mgr.create(sp, new ItemStack(Registration.XLR_CABLE), CableType.XLR_EXTENSION, new BlockPos(1, y - 1, 3), Direction.UP, v(1.5, 0, 2.2));
+        boolean ok = a != null && b != null && mgr.testPlug(sp, a, 0, standMic, PortLayout.Dir.OUT, 0) && mgr.testJoin(a, 1, b, 0)
+                && mgr.testPlug(sp, b, 1, console, PortLayout.Dir.IN, 1);
+        // the wired condenser mic's cable: from the singer's spot to console IN 3 (+48V on that input)
+        Cable m = mgr.create(sp, new ItemStack(Registration.XLR_CABLE), CableType.XLR, new BlockPos(2, y, -8), Direction.UP, v(2.5, 1, -7.0));
+        boolean mic = m != null && mgr.testPlug(sp, m, 1, console, PortLayout.Dir.IN, 2);
+        micCable = m == null ? -1 : m.id;
+        if (level.getBlockEntity(console) instanceof MixerBlockEntity mx) {
+            mx.set("phantom", 1F);
         }
-        if (mixerInput && level.getBlockEntity(to) instanceof MixerBlockEntity mx && !mx.assignInput(from, toPort)) {
-            return;
+        // loose adapters lying on the floor beside the join
+        for (int i = 0; i < 4; i++) {
+            CableType t = new CableType[]{CableType.ADAPTER_XLR_TRS, CableType.ADAPTER_TRS_SPEAKON, CableType.ADAPTER_XLR_FF, CableType.SPEAKON_COUPLER}[i];
+            mgr.create(sp, new ItemStack(Registration.AUDIO_CABLE), t, new BlockPos(2, y - 1, 0), Direction.UP, v(2.3 + i * 0.32, 0, 0.9 + (i % 2) * 0.2));
         }
-        src.addLink(to, fromPort, toPort, List.of(), type);
+        mgr.releaseHeld(sp);
+        mgr.relinkNow();
+        VenueSound.LOGGER.info("film: cables laid, mic chain {}, wired mic cable {}", ok, mic);
+    }
+
+    private static int micCable = -1;
+
+    private static void cable(ServerLevel level, ServerPlayer sp, CableType type, BlockPos from, int fromPort, BlockPos to, int toPort, Vec3 lay) {
+        CableManager mgr = CableManager.get(level);
+        var item = type == CableType.SPEAKER ? Registration.SPEAKER_CABLE : type == CableType.AUDIO ? Registration.AUDIO_CABLE : Registration.XLR_CABLE;
+        Cable c = mgr.create(sp, new ItemStack(item), type, BlockPos.containing(lay).below(), Direction.UP, lay);
+        boolean ok = c != null && mgr.testPlug(sp, c, 1, to, PortLayout.Dir.IN, toPort) && mgr.testPlug(sp, c, 0, from, PortLayout.Dir.OUT, fromPort);
+        if (!ok) {
+            VenueSound.LOGGER.warn("film: cable {} {}:{} -> {}:{} not plugged", type, from, fromPort, to, toPort);
+        }
     }
 }

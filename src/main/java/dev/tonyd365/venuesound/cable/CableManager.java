@@ -934,6 +934,9 @@ public final class CableManager extends SavedData {
         if (player.getUUID().equals(c.holder)) {
             c.holder = null;
         }
+        if (c.ends[end].state != Cable.State.FREE) {
+            free(c, end);
+        }
         return plug(player, c, end, device, node, PortLayout.byIndex(node.deviceKey(), dir, index));
     }
 

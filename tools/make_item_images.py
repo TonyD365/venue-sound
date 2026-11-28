@@ -36,7 +36,8 @@ def icon(src: Path, item: str) -> None:
     for y in range(h):
         for x in range(w):
             r, g, b, _ = px[x, y]
-            if r > 200 and b > 200 and g < 60:
+            # the background, and its darker shade where it shows under a model's edge
+            if r > 110 and b > 110 and g < 0.35 * min(r, b) and abs(r - b) < 50:
                 px[x, y] = (0, 0, 0, 0)
     bbox = im.getbbox()
     if bbox is None:
