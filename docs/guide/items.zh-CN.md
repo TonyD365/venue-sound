@@ -253,7 +253,7 @@ C = 锁链，I = 铁锭，R = 红石粉。（放在任意一列都行。）
 
 ### 有线电容麦克风
 
-<img src="../images/items/wired_mic-icon.png" alt="有线电容麦克风图标" width="64">
+<img src="../images/items/wired_mic-icon.png" alt="有线电容麦克风图标" width="64"> <img src="../images/items/wired_mic.jpg" alt="有线电容麦克风实拍" width="480">
 
 带线的手持电容麦。拖着卡侬线的**母头**，主手拿着麦克风右键，线就插到麦上；另一头插调音台 IN
 （直接或经延长线、接口箱、墙面接口），并打开这一路的 **+48V**。
@@ -1025,7 +1025,7 @@ P = 任意木板，W = 黑色羊毛，C = 红石比较器。
 
 ### TRS 延长线
 
-<img src="../images/items/trs_extension-icon.png" alt="TRS 延长线图标" width="64">
+<img src="../images/items/trs_extension-icon.png" alt="TRS 延长线图标" width="64"> <img src="../images/items/trs_extension.jpg" alt="TRS 延长线实拍" width="480">
 
 一头 TRS 插座、一头插头的 6.35 线：把音频线的插头插进来就能加长。
 
@@ -1035,7 +1035,7 @@ P = 任意木板，W = 黑色羊毛，C = 红石比较器。
 
 ### 卡侬延长线
 
-<img src="../images/items/xlr_extension-icon.png" alt="卡侬延长线图标" width="64">
+<img src="../images/items/xlr_extension-icon.png" alt="卡侬延长线图标" width="64"> <img src="../images/items/xlr_extension.jpg" alt="卡侬延长线实拍" width="480">
 
 短卡侬线，母转公，用于跳线和加长别的卡侬线。幻象电源可以通过。
 
@@ -1046,6 +1046,8 @@ P = 任意木板，W = 黑色羊毛，C = 红石比较器。
 ### 转接头与对接头
 
 <img src="../images/items/adapter_xlr_trs-icon.png" alt="转接头图标" width="64"> <img src="../images/items/speakon_coupler-icon.png" alt="音箱线对接头图标" width="64">
+
+<img src="../images/items/adapter_xlr_trs.jpg" alt="转接头 XLR→TRS" width="320"> <img src="../images/items/adapter_xlr_ff.jpg" alt="转接头 XLR F-F" width="320"> <img src="../images/items/speakon_coupler.jpg" alt="转接头 Speakon" width="320">
 
 两头接口不同的小刚性部件。手持右键插孔、表面或线头即可装上；右键它可以拖动，潜行 + 右键收起。
 信号直接通过；幻象电源只能经过卡侬对卡侬的部件。

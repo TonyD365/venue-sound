@@ -70,6 +70,8 @@ public final class PhotoShoot {
     private static void tick(Minecraft mc) {
         tick++;
         mc.options.pauseOnLostFocus = false;
+        // no Minecraft music while shooting
+        mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MUSIC).set(0.0);
         if (stage == 0 && mc.screen instanceof TitleScreen && tick > 40) {
             stage = 1;
             LevelSettings settings = new LevelSettings("venuesound-photos", GameType.CREATIVE, false, Difficulty.PEACEFUL,

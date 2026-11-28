@@ -91,6 +91,14 @@ Every device: [device guide](docs/guide/devices.md).
     <td align="center"><sub>Rack gear and microphones</sub></td>
     <td align="center"><sub>Input (blue) and output (red) sockets on the console's rear, facing the stage</sub></td>
   </tr>
+  <tr>
+    <td><img src="docs/images/cables.jpg" alt="An XLR cable joined to an extension, and adapters, on the floor"></td>
+    <td><img src="docs/images/wired-mic.jpg" alt="A singer on stage with the wired condenser mic"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Real cables with connector heads, extensions and adapters</sub></td>
+    <td align="center"><sub>The wired condenser mic, on +48V from the console</sub></td>
+  </tr>
 </table>
 
 ## Quick start
