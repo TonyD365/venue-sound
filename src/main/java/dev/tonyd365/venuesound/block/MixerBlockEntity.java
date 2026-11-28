@@ -25,6 +25,15 @@ public class MixerBlockEntity extends AudioNodeBlockEntity {
     private final BlockPos[] inputs = new BlockPos[INPUTS];
     private String usbTrack = "";
     private boolean usbPlaying;
+    /** Scene memories (null = empty slot), stored on the console and synced to clients for the touch screen. */
+    private final Map<String, Float>[] scenes = newScenes();
+    /** The scene last recalled (or -1), shown highlighted on the screen. */
+    private int activeScene = -1;
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Float>[] newScenes() {
+        return new Map[16];
+    }
 
     public MixerBlockEntity(BlockPos pos, BlockState state) {
         super(Registration.MIXER_BE, pos, state);
@@ -72,6 +81,63 @@ public class MixerBlockEntity extends AudioNodeBlockEntity {
 
     public boolean isUsbPlaying() {
         return usbPlaying;
+    }
+
+    // ------------------------------------------------------------------ scenes
+
+    public boolean hasScene(int i) {
+        return i >= 0 && i < layout().scenes && scenes[i] != null;
+    }
+
+    public int activeScene() {
+        return activeScene;
+    }
+
+    public int selectedScene() {
+        return (int) get("scene.sel");
+    }
+
+    /** A tap on the touch screen: pick a scene, or STORE / RECALL the picked one. */
+    public void screenTap(int hit) {
+        int sel = selectedScene();
+        if (hit >= 0 && hit < layout().scenes) {
+            set("scene.sel", hit);
+        } else if (hit == MixerLayout.SCREEN_STORE) {
+            storeScene(sel);
+        } else if (hit == MixerLayout.SCREEN_RECALL) {
+            recallScene(sel);
+        }
+    }
+
+    /** Saves every fader, EQ, gain, pan, mute and send into scene slot {@code i}. */
+    public void storeScene(int i) {
+        if (i < 0 || i >= layout().scenes) {
+            return;
+        }
+        Map<String, Float> s = new HashMap<>();
+        params.forEach((k, v) -> {
+            if (MixerLayout.inScene(k)) {
+                s.put(k, v);
+            }
+        });
+        scenes[i] = s;
+        activeScene = i;
+        changed();
+    }
+
+    /** Applies scene {@code i} at once. False if the slot is empty. */
+    public boolean recallScene(int i) {
+        if (!hasScene(i)) {
+            return false;
+        }
+        scenes[i].forEach((k, v) -> {
+            if (layout().defaults().containsKey(k)) {
+                params.put(k, v);
+            }
+        });
+        activeScene = i;
+        changed();
+        return true;
     }
 
     // ------------------------------------------------------------------ inputs
@@ -193,6 +259,16 @@ public class MixerBlockEntity extends AudioNodeBlockEntity {
         }
         tag.putString("UsbTrack", usbTrack);
         tag.putBoolean("UsbPlaying", usbPlaying);
+        CompoundTag sc = new CompoundTag();
+        for (int i = 0; i < scenes.length; i++) {
+            if (scenes[i] != null) {
+                CompoundTag one = new CompoundTag();
+                scenes[i].forEach(one::putFloat);
+                sc.put(String.valueOf(i), one);
+            }
+        }
+        tag.put("Scenes", sc);
+        tag.putInt("ActiveScene", activeScene);
     }
 
     @Override
@@ -211,5 +287,18 @@ public class MixerBlockEntity extends AudioNodeBlockEntity {
         }
         usbTrack = Nbt.getString(tag, "UsbTrack");
         usbPlaying = Nbt.getBoolean(tag, "UsbPlaying");
+        CompoundTag sc = Nbt.getCompound(tag, "Scenes");
+        for (int i = 0; i < scenes.length; i++) {
+            scenes[i] = null;
+            if (sc.contains(String.valueOf(i))) {
+                CompoundTag one = Nbt.getCompound(sc, String.valueOf(i));
+                Map<String, Float> s = new HashMap<>();
+                for (String key : Nbt.keys(one)) {
+                    s.put(key, Nbt.getFloat(one, key));
+                }
+                scenes[i] = s;
+            }
+        }
+        activeScene = tag.contains("ActiveScene") ? Nbt.getInt(tag, "ActiveScene") : -1;
     }
 }

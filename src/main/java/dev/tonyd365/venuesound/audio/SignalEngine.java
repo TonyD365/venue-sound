@@ -194,11 +194,14 @@ public final class SignalEngine<N> {
         float[] strip = eq.process(pcm, g.param(c, "low." + s), g.param(c, "mid." + s), g.param(c, "high." + s), g.param(c, "gain." + s));
         float fader = g.param(c, "fader." + s);
         float pan = g.param(c, "pan." + s);
-        float[][] bus = new float[4][];
+        int auxes = Math.max(2, (int) g.param(c, "layout.aux"));
+        float[][] bus = new float[2 + auxes][];
         bus[MixerLayout.BUS_MAIN_L] = scale(strip, fader * ConsoleDsp.panLeft(pan) * g.param(c, "main.l"));
         bus[MixerLayout.BUS_MAIN_R] = scale(strip, fader * ConsoleDsp.panRight(pan) * g.param(c, "main.r"));
-        bus[MixerLayout.BUS_AUX1] = scale(strip, g.param(c, "aux1." + s) * g.param(c, "aux1.m"));
-        bus[MixerLayout.BUS_AUX2] = scale(strip, g.param(c, "aux2." + s) * g.param(c, "aux2.m"));
+        for (int a = 1; a <= auxes; a++) {
+            // AUX sends are pre-fader, as monitor mixes are: the performer's wedge doesn't follow the FOH fader
+            bus[MixerLayout.busAux(a)] = scale(strip, g.param(c, "aux" + a + "." + s) * g.param(c, "aux" + a + ".m"));
+        }
         float send = g.param(c, "efx." + s);
         float ret = g.param(c, "efx.m");
         EchoKey ek = new EchoKey(g.id(c), stream);
@@ -214,7 +217,7 @@ public final class SignalEngine<N> {
         }
         for (Edge<N> e : g.outputs(c)) {
             int b = e.fromPort();
-            if (b < 0 || b >= 4) {
+            if (b < 0 || b >= bus.length) {
                 continue;
             }
             Set<Object> v = new HashSet<>(visited);

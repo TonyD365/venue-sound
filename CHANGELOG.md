@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **VS-24: eight AUX mixes**: every strip on the big console has AUX 1–8 send knobs (pre-fader),
+  the master section has an AUX master knob for each, and the rear has AUX OUT 1–8, so each
+  performer can get their own wedge or in-ear mix. The VS-12 keeps AUX 1/2.
+- **VS-24: scene touch screen**: a screen at the top right of the console holds eight scenes.
+  Pick one, STORE saves every fader, gain, EQ, pan, mute and send; RECALL restores them at once.
+  Scenes are saved with the console and shown to every player.
+
 - **Console meters show captured sound**: sound from a Video Capture zone (WATERFrAMES, jukeboxes
   and the rest) now moves the console's input and MAIN meters. It is mixed on each client, so
   the meters are driven there too.

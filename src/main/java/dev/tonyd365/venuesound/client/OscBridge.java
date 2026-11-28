@@ -133,12 +133,15 @@ public final class OscBridge {
     private static Map<String, Binding> bindings(MixerLayout layout) {
         Map<String, Binding> b = new LinkedHashMap<>();
         String[][] strip = {{"fader", "fader."}, {"gain", "gain."}, {"hi", "high."}, {"mid", "mid."}, {"lo", "low."},
-                {"aux1", "aux1."}, {"aux2", "aux2."}, {"efx", "efx."}, {"pan", "pan."}, {"mute", "mute."}, {"pfl", "pfl."}};
+                {"efx", "efx."}, {"pan", "pan."}, {"mute", "mute."}, {"pfl", "pfl."}};
         for (int i = 0; i < layout.strips; i++) {
             int n = i + 1;
             for (String[] s : strip) {
                 Conv conv = s[0].equals("fader") ? Conv.FADER : s[0].equals("mute") || s[0].equals("pfl") ? Conv.TOGGLE : Conv.KNOB;
                 b.put("/venuesound/ch/" + n + "/" + s[0], new Binding(List.of(s[1] + i), conv, true));
+            }
+            for (int a = 1; a <= layout.aux; a++) {
+                b.put("/venuesound/ch/" + n + "/aux" + a, new Binding(List.of("aux" + a + "." + i), Conv.KNOB, true));
             }
             String nn = String.format("%02d", n);
             b.put("/ch/" + nn + "/mix/fader", new Binding(List.of("fader." + i), Conv.FADER, true));
@@ -149,8 +152,11 @@ public final class OscBridge {
         b.put("/venuesound/main/r", new Binding(List.of("main.r"), Conv.FADER, true));
         b.put("/venuesound/main", new Binding(List.of("main.l", "main.r"), Conv.FADER, false));
         b.put("/main/st/mix/fader", new Binding(List.of("main.l", "main.r"), Conv.FADER, true));
-        b.put("/venuesound/aux/1/master", new Binding(List.of("aux1.m"), Conv.FADER, true));
-        b.put("/venuesound/aux/2/master", new Binding(List.of("aux2.m"), Conv.FADER, true));
+        for (int a = 1; a <= layout.aux; a++) {
+            MixerLayout.Control m = layout.byParam("aux" + a + ".m");
+            b.put("/venuesound/aux/" + a + "/master", new Binding(List.of("aux" + a + ".m"),
+                    m != null && m.kind() == MixerLayout.Kind.FADER ? Conv.FADER : Conv.KNOB, true));
+        }
         b.put("/venuesound/efx/return", new Binding(List.of("efx.m"), Conv.FADER, true));
         b.put("/venuesound/efx/time", new Binding(List.of("efx.time"), Conv.KNOB, true));
         b.put("/venuesound/phones", new Binding(List.of("phones"), Conv.KNOB, true));

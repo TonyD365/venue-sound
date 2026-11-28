@@ -232,7 +232,7 @@ public final class Inspector extends JPanel {
         g.setColor(new Color(0x23262B));
         g.fill(new RoundRectangle2D.Double(cx(0), cy(MixerLayout.DEPTH), device.layout().width * ms(), MixerLayout.DEPTH * ms(), 14, 14));
         for (int i = 0; i < device.layout().strips; i++) {
-            double u = MixerLayout.stripU(i);
+            double u = device.layout().stripU(i);
             g.setColor(i % 2 == 0 ? PANEL : new Color(0x272A2F));
             g.fill(new RoundRectangle2D.Double(cx(u - 1.7), cy(31.7), 3.4 * ms(), 31.4 * ms(), 6, 6));
             g.setColor(device.inputs[i] != null || (i == device.layout().usbStrip && device.usbPlaying) ? GREEN : DIM);
@@ -252,7 +252,7 @@ public final class Inspector extends JPanel {
             switch (c.kind()) {
                 case KNOB -> {
                     float v = device.get(c.param());
-                    double r = MixerLayout.KNOB_R;
+                    double r = c.w() / 2;
                     g.setColor(new Color(0x141518));
                     g.fill(new Ellipse2D.Double(cx(u - r), cy(dd + r), 2 * r * ms(), 2 * r * ms()));
                     g.setColor(new Color(c.color()));

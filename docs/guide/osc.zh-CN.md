@@ -56,7 +56,7 @@ OSC 只在你自己的电脑上运行，和 Theatrical 的 Art-Net 一样：服�
 | `/venuesound/ch/N/mute`、`/pfl` | 按钮 | 关 / 开（≥ 0.5 为开） |
 | `/venuesound/main/l`、`/main/r` | 主推子 | 最低 → 最高 |
 | `/venuesound/main` | 两个主推子一起 | 最低 → 最高 |
-| `/venuesound/aux/1/master`、`/aux/2/master` | AUX 总推子 | 最低 → 最高 |
+| `/venuesound/aux/1/master` … `/aux/8/master` | AUX 总控（VS-24 有 1–8；发送用 `/venuesound/ch/N/aux3` … `aux8`） | 最低 → 最高 |
 | `/venuesound/efx/return`、`/efx/time` | 效果返回、延时时间 | |
 | `/venuesound/phones` | 耳机音量 | |
 | `/venuesound/phantom` | +48V | 关 / 开 |

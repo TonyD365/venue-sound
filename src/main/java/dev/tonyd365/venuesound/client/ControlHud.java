@@ -104,10 +104,8 @@ public final class ControlHud {
         return switch (p) {
             case "main.l" -> "MAIN L";
             case "main.r" -> "MAIN R";
-            case "aux1.m" -> "AUX 1 MASTER";
-            case "aux2.m" -> "AUX 2 MASTER";
             case "efx.m" -> "EFX RETURN";
-            default -> c.label();
+            default -> p.matches("aux\\d+\\.m") ? "AUX " + p.substring(3, p.length() - 2) + " MASTER" : c.label();
         };
     }
 

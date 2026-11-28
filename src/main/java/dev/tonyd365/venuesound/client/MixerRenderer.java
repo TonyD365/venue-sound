@@ -22,19 +22,24 @@ public class MixerRenderer extends CableRenderer<MixerBlockEntity> {
             active |= m.getInput(i) != null;
         }
         // raised rear jack field
-        d.box(0.4, layout.width - 12.4, 28.4, 31.9, top, top + 1.2, 0x1C1D20, light);
+        double master = layout.stripsEnd();
+        d.box(0.4, layout.aux > 2 ? master : layout.width - 12.4, 28.4, 31.9, top, top + 1.2, 0x1C1D20, light);
         for (MixerLayout.Control c : layout.controls()) {
             double u = c.u(), dd = c.depth();
             switch (c.kind()) {
                 case KNOB -> {
                     float v = m.get(c.param());
-                    double r = MixerLayout.KNOB_R;
+                    double r = c.w() / 2;
                     d.box(u - r, u + r, dd - r, dd + r, top, top + 0.45, 0x141518, light);
                     d.box(u - r * 0.68, u + r * 0.68, dd - r * 0.68, dd + r * 0.68, top + 0.45, top + 1.0, c.color(), light);
                     double a = MixerLayout.knobAngle(c, v);
                     double pu = u + Math.sin(a) * r * 0.55, pd = dd + Math.cos(a) * r * 0.55;
                     d.box(pu - 0.12, pu + 0.12, pd - 0.12, pd + 0.12, top + 1.0, top + 1.08, 0xFFFFFF, light);
-                    if (u > layout.width - 12) {
+                    if (r < 0.7 && u < master) {
+                        // small strip AUX/EFX/PAN knobs come in pairs: a tiny tag above each instead
+                        String tag = c.label().startsWith("AUX") ? c.label().substring(3) : c.label();
+                        d.topText(buffers, tag, u - 0.18 * tag.length(), dd + r + 0.32, top, 0.26, 0xFFB8BEC4);
+                    } else if (u > (layout.aux > 2 ? master : layout.width - 12)) {
                         d.topText(buffers, c.label(), u - 1.0, dd - 1.0, top, 0.45, 0xFFB8BEC4); // master: under the knob
                     } else {
                         d.topText(buffers, c.label(), u + 0.9, dd + 0.18, top, 0.34, 0xFFB8BEC4); // strips: right of the knob
@@ -80,24 +85,53 @@ public class MixerRenderer extends CableRenderer<MixerBlockEntity> {
                     d.box(u - r, u + r, dd - r, dd + r, h, h + 0.15, 0x9AA0A6, light);
                     d.box(u - r * 0.6, u + r * 0.6, dd - r * 0.6, dd + r * 0.6, h + 0.15, h + 0.18, 0x050506, light);
                 }
+                case SCREEN -> renderScreen(m, c, d, buffers, top);
                 case DISPLAY -> {
                     double hw = c.w() / 2, hd = c.d() / 2;
                     d.box(u - hw - 0.3, u + hw + 0.3, dd - hd - 0.3, dd + hd + 0.3, top, top + 0.1, 0x111111, light);
                     d.box(u - hw, u + hw, dd - hd, dd + hd, top, top + 0.15, 0x0B2A12, PanelDraw.FULL_BRIGHT);
                     String track = m.getUsbTrack().isEmpty() ? "NO USB TRACK" : m.getUsbTrack();
-                    if (track.length() > 22) {
-                        track = track.substring(0, 21) + "~";
+                    boolean small = c.w() < 6;
+                    int max = small ? 15 : 22;
+                    if (track.length() > max) {
+                        track = track.substring(0, max - 1) + "~";
                     }
-                    d.topText(buffers, "USB PLAYER  " + (m.isUsbPlaying() ? "> PLAY" : "[] STOP"), u - hw + 0.4, dd + hd - 0.6, top + 0.15, 0.7, 0xFF3DDC84);
-                    d.topText(buffers, track, u - hw + 0.4, dd + 0.2, top + 0.15, 0.7, 0xFF3DDC84);
+                    double ts = small ? 0.5 : 0.7;
+                    d.topText(buffers, (small ? "USB " : "USB PLAYER  ") + (m.isUsbPlaying() ? "> PLAY" : "[] STOP"), u - hw + 0.3, dd + hd - (small ? 0.4 : 0.6), top + 0.15, ts, 0xFF3DDC84);
+                    d.topText(buffers, track, u - hw + 0.3, dd + (small ? -0.1 : 0.2), top + 0.15, ts, 0xFF3DDC84);
                 }
             }
         }
         // strip numbers along the front edge
         for (int i = 0; i < layout.strips; i++) {
-            d.topText(buffers, layout.stripName(i), MixerLayout.stripU(i) - 1.4, 28.9, MixerLayout.TOP + 1.2, 0.5, 0xFFE8B84A);
+            d.topText(buffers, layout.stripName(i), layout.stripU(i) - 1.4, 28.9, MixerLayout.TOP + 1.2, 0.5, 0xFFE8B84A);
         }
         d.topText(buffers, "VENUESOUND  " + layout.model, layout.width - 10.4, 31.2, MixerLayout.TOP, 0.75, 0xFFE8B84A);
+    }
+
+    /** The scene touch screen: title bar, two columns of scenes, STORE and RECALL keys (geometry from MixerLayout.screenAt). */
+    private static void renderScreen(MixerBlockEntity m, MixerLayout.Control c, PanelDraw d, MultiBufferSource buffers, double top) {
+        double hw = c.w() / 2, hd = c.d() / 2, u0 = c.u() - hw, d1 = c.depth() + hd, h = top + 0.15, lit = h + 0.01;
+        int full = PanelDraw.FULL_BRIGHT;
+        d.box(u0 - 0.35, u0 + c.w() + 0.35, d1 - c.d() - 0.35, d1 + 0.35, top, top + 0.1, 0x111111, full);
+        d.box(u0, u0 + c.w(), d1 - c.d(), d1, top, h, c.color(), full);
+        int sel = m.selectedScene(), act = m.activeScene();
+        d.topText(buffers, "SCENES", u0 + 0.3, d1 - 0.35, lit, 0.55, 0xFF7FD3FF);
+        String status = act >= 0 ? "ACTIVE " + (act + 1) : "NO SCENE";
+        d.topText(buffers, status, u0 + c.w() - 0.3 - status.length() * 0.27, d1 - 0.35, lit, 0.5, 0xFFB8BEC4);
+        double colW = c.w() / 2;
+        for (int i = 0; i < m.layout().scenes; i++) {
+            double cu = u0 + (i < 4 ? 0 : colW), rd = d1 - MixerLayout.SCREEN_TITLE_D - (i % 4) * MixerLayout.SCREEN_ROW_D;
+            int bg = i == sel ? 0x2F6FB0 : i == act ? 0x1E4A2E : 0x13283F;
+            d.box(cu + 0.15, cu + colW - 0.15, rd - MixerLayout.SCREEN_ROW_D + 0.12, rd - 0.08, h, lit, bg, full);
+            int fg = m.hasScene(i) || i == sel ? 0xFFFFFFFF : 0xFF6B7B8C;
+            d.topText(buffers, "Scene " + (i + 1) + (m.hasScene(i) ? "" : " -"), cu + 0.4, rd - 0.45, lit + 0.01, 0.5, fg);
+        }
+        double bd = d1 - c.d();
+        d.box(u0 + 0.2, u0 + colW - 0.15, bd + 0.2, bd + MixerLayout.SCREEN_BTN_D - 0.15, h, lit, 0x9C2A22, full);
+        d.box(u0 + colW + 0.15, u0 + c.w() - 0.2, bd + 0.2, bd + MixerLayout.SCREEN_BTN_D - 0.15, h, lit, 0x1F8A4C, full);
+        d.topText(buffers, "STORE", u0 + 1.1, bd + 0.95, lit + 0.01, 0.55, 0xFFFFFFFF);
+        d.topText(buffers, "RECALL", u0 + colW + 0.95, bd + 0.95, lit + 0.01, 0.55, 0xFFFFFFFF);
     }
 
     @Override

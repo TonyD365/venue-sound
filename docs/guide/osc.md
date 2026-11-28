@@ -64,7 +64,7 @@ and 10 is the stereo input 11/12; on the VS-24, 1-16 mono, 17 USB, 18-20 stereo.
 | `/venuesound/ch/N/mute`, `/pfl` | Buttons | off / on (≥ 0.5 = on) |
 | `/venuesound/main/l`, `/main/r` | MAIN faders | bottom → top |
 | `/venuesound/main` | Both MAIN faders together | bottom → top |
-| `/venuesound/aux/1/master`, `/aux/2/master` | AUX masters | bottom → top |
+| `/venuesound/aux/1/master` … `/aux/8/master` | AUX masters (VS-24: 1–8; `/venuesound/ch/N/aux3` … `aux8` for the sends) | bottom → top |
 | `/venuesound/efx/return`, `/efx/time` | Effects return and delay time | |
 | `/venuesound/phones` | Headphone level | |
 | `/venuesound/phantom` | +48V | off / on |

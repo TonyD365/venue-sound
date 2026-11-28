@@ -228,13 +228,23 @@ public final class PortLayout {
                     if (i == L.usbStrip) {
                         continue;
                     }
-                    double u = MixerLayout.stripU(i);
+                    double u = L.stripU(i);
                     p.add(new Port(i < L.mono ? "IN " + (i + 1) : "IN " + L.stripName(i), Dir.IN, Face.BACK, i, u - 1.1, u + 1.1, 2.4, 5.6, MixerLayout.DEPTH));
                 }
-                String[] outs = {"MAIN L", "MAIN R", "AUX 1", "AUX 2"};
-                double[] us = {45.1, 47.0, 39.3, 41.2};
-                for (int b = 0; b < 4; b++) {
-                    p.add(new Port(outs[b], Dir.OUT, Face.BACK, b, L.width - 48 + us[b] - 0.9, L.width - 48 + us[b] + 0.9, 2.4, 5.6, MixerLayout.DEPTH));
+                if (L.aux == 2) {
+                    String[] outs = {"MAIN L", "MAIN R", "AUX 1", "AUX 2"};
+                    double[] us = {45.1, 47.0, 39.3, 41.2};
+                    for (int b = 0; b < 4; b++) {
+                        p.add(new Port(outs[b], Dir.OUT, Face.BACK, b, L.width - 48 + us[b] - 0.9, L.width - 48 + us[b] + 0.9, 2.4, 5.6, MixerLayout.DEPTH));
+                    }
+                } else {
+                    // VS-24: MAIN L/R and AUX OUT 1-8 in two rows of five behind the master section,
+                    // one AUX OUT per performer's wedge or in-ear transmitter
+                    for (int b = 0; b < 2 + L.aux; b++) {
+                        String name = b == 0 ? "MAIN L" : b == 1 ? "MAIN R" : "AUX " + (b - 1);
+                        double u = 65.6 + (b % 5) * 2.9, h = b < 5 ? 4.6 : 1.0;
+                        p.add(new Port(name, Dir.OUT, Face.BACK, b, u, u + 1.8, h, h + 2.4, MixerLayout.DEPTH));
+                    }
                 }
             }
             case "amplifier", "graphic_eq", "compressor", "di_box", "fx_processor", "crossover" -> {
