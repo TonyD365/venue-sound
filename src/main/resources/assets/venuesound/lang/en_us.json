@@ -158,5 +158,14 @@
   "message.venuesound.cable_speaker_level": "Speaker level can't go into a mic or line input: it would burn it. Only a passive speaker takes an amplifier output.",
   "message.venuesound.cable_level_low": "Connected, but it's mic level into a line input: very quiet. Use a console mic input (XLR) or a DI/preamp.",
   "message.venuesound.cable_level_hot": "Connected, but it's line level into a mic preamp: hot. Turn the channel gain down, or use the jack (TRS) input.",
-  "message.venuesound.cable_relaid": "Cable straightened. Sneak + right-click again to coil it up."
+  "message.venuesound.cable_relaid": "Cable straightened. Sneak + right-click again to coil it up.",
+  "message.venuesound.bundle_started": "Snake sleeved on. Click more cables of the same type to add them; use the snake in the air to set the tail lengths.",
+  "message.venuesound.bundle_added": "Added to the snake: %s cables in the bundle.",
+  "message.venuesound.bundle_already": "Already in a snake of %s cables. Sneak-click with the snake to unbundle.",
+  "message.venuesound.bundle_same_type": "A snake bundles cables of one type only.",
+  "message.venuesound.bundle_no_adapter": "Adapters can't go in a snake.",
+  "message.venuesound.bundle_tails_long": "Those tails are longer than the cable: no core left to bundle.",
+  "message.venuesound.bundle_removed": "Snake taken off: %s cables lie loose again, still plugged in.",
+  "message.venuesound.bundle_none": "Click a cable with the snake first to start a bundle.",
+  "message.venuesound.bundle_tails": "Breakout tails: head %s blocks, tail %s blocks."
 }

@@ -80,6 +80,7 @@ public final class CablePackets {
         FriendlyByteBuf buf = PacketByteBufs.create();
         buf.writeVarInt(c.id);
         buf.writeUtf(c.type.id);
+        buf.writeBoolean(c.trunk());
         for (Cable.End e : c.ends) {
             buf.writeByte(e.state.ordinal());
             buf.writeFloat((float) e.normal.x);
