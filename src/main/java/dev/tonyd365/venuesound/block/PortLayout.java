@@ -214,6 +214,8 @@ public final class PortLayout {
                 for (double h : new double[] {9.0, 4.5}) {
                     for (double u : new double[] {4.0, 9.0}) {
                         p.add(new Port("S" + (n + 1), Dir.BOTH, Face.FRONT, n, u, u + 3.0, h, h + 3.0, 14.0));
+                        // the same line on the back of the plate, reached through the hole in the wall
+                        p.add(new Port("S" + (n + 1) + " rear", Dir.BOTH, Face.BACK, n + 4, u, u + 3.0, h, h + 3.0, 16.0));
                         n++;
                     }
                 }

@@ -149,12 +149,12 @@ public final class SignalEngine<N> {
         for (Edge<N> e : g.outputs(from)) {
             N next = e.target();
             NodeKind kind = g.kind(next);
-            if (wall >= 0 && !wallOutlet(g, next) && e.fromPort() != wall) {
+            if (wall >= 0 && !wallOutlet(g, next) && e.fromPort() % 4 != wall) {
                 continue; // a wall outlet socket only feeds the cables in the same socket number
             }
             pcm = gain(in, e.gain());
             if (kind == NodeKind.OUTLET && visited.add(g.id(next))) {
-                int w = !wallOutlet(g, next) ? -1 : wall >= 0 ? wall : e.toPort();
+                int w = !wallOutlet(g, next) ? -1 : wall >= 0 ? wall : e.toPort() % 4;
                 beforeConsole(g, next, stream, pcm, sink, visited, depth + 1, g.multichannel(next) ? e.toPort() : chan, needsPhantom, w);
             } else if (kind == NodeKind.PROCESSOR && visited.add(g.id(next))) {
                 float[] f = new float[pcm.length];
@@ -234,9 +234,9 @@ public final class SignalEngine<N> {
         switch (g.kind(next)) {
             case OUTLET -> {
                 boolean isWall = wallOutlet(g, next);
-                int ch = !isWall ? -1 : wall >= 0 ? wall : e.toPort();
+                int ch = !isWall ? -1 : wall >= 0 ? wall : e.toPort() % 4;
                 for (Edge<N> out : g.outputs(next)) {
-                    if (!isWall || wallOutlet(g, out.target()) || out.fromPort() == ch) {
+                    if (!isWall || wallOutlet(g, out.target()) || out.fromPort() % 4 == ch) {
                         deliver(g, stream, out, frame, sink, visited, depth + 1, ch);
                     }
                 }
@@ -273,7 +273,7 @@ public final class SignalEngine<N> {
     }
 
     /**
-     * A wall outlet: socket S1-S4 are four separate lines. A cable between two wall outlets is the
+     * A wall outlet: socket S1-S4 are four separate lines (front socket n and rear socket n + 4 are the same line). A cable between two wall outlets is the
      * wiring behind the wall and carries all four, so S1 on one plate comes out at S1 on the other.
      */
     private static <N> boolean wallOutlet(Graph<N> g, N node) {

@@ -61,7 +61,8 @@ public final class SelfTest {
             new View(5.5, 9.5, 15.5, 180, 50, "selftest-vs24.png"),
             new View(32.5, 7.0, 28.0, 160, 38, "selftest-cables.png"),
             new View(31.2, 5.3, 22.6, 200, 40, "selftest-cable-heads.png"),
-            new View(43.5, 6.6, 26.5, 180, 25, "selftest-outlets.png"));
+            new View(43.5, 6.6, 26.5, 180, 25, "selftest-outlets.png"),
+            new View(43.5, 6.4, 13.0, 0, 28, "selftest-outlets-rear.png"));
 
     private SelfTest() {
     }
@@ -256,16 +257,21 @@ public final class SelfTest {
         BlockPos m2 = new BlockPos(42, y, 23);
         place(level, Registration.OUTLET, a, Direction.SOUTH);
         place(level, Registration.OUTLET, b, Direction.SOUTH);
+        // what placing on a wall does: a hole through the wall block behind each plate
+        level.removeBlock(a.north(), false);
+        level.removeBlock(b.north(), false);
         place(level, Registration.MIXER, desk, Direction.NORTH);
         place(level, Registration.STAND_MIC, m1, Direction.NORTH);
         place(level, Registration.STAND_MIC, m2, Direction.NORTH);
         boolean ok = true;
+        // the link between the plates runs behind the wall, between the rear sockets (S4 rear = index 7)
         BlockPos[][] runs = {{m1, a}, {m2, a}, {a, b}, {b, desk}, {b, desk}};
-        int[][] ports = {{0, 0}, {0, 1}, {3, 3}, {0, 0}, {1, 1}};
+        int[][] ports = {{0, 0}, {0, 1}, {7, 7}, {0, 0}, {1, 1}};
         for (int i = 0; i < runs.length; i++) {
             BlockPos from = runs[i][0];
-            var c = mgr.create(sp, new ItemStack(Registration.XLR_CABLE), xlr, from.south().below(), Direction.UP,
-                    net.minecraft.world.phys.Vec3.atCenterOf(from.south()).add(0, -0.45, 0));
+            BlockPos floor = i == 2 ? new BlockPos(41, y, 17) : from.south();
+            var c = mgr.create(sp, new ItemStack(Registration.XLR_CABLE), xlr, floor.below(), Direction.UP,
+                    net.minecraft.world.phys.Vec3.atCenterOf(floor).add(0, -0.45, 0));
             ok &= c != null && mgr.testPlug(sp, c, 0, from, i < 2 ? dev.tonyd365.venuesound.block.PortLayout.Dir.OUT : in, ports[i][0])
                     && mgr.testPlug(sp, c, 1, runs[i][1], in, ports[i][1]);
         }
