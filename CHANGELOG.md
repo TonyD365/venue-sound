@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Cables lie tidy**: rope physics adds bending stiffness, so tight loops and knots can't form,
+  plus stronger damping and floor friction, so a cable comes to rest quickly. New cables lie in
+  gentle S-curves instead of a coil, and use fewer segments.
+
 ## 1.0.2 (2026-11-28)
 
 - **Area sound capture**: the Video Capture zone now captures every sound in it. Jukeboxes, note
