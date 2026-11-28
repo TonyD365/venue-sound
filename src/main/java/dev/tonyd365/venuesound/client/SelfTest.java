@@ -195,6 +195,14 @@ public final class SelfTest {
         mgr.relinkNow();
         var wired = dev.tonyd365.venuesound.audio.SoundRouter.get().wiredMics(level.dimension());
         VenueSound.LOGGER.info("selftest: wired mic links={} phantom={}", wired.size(), wired.isEmpty() ? "-" : wired.get(0).phantom());
+        // tangle: walk circles round a plugged cable, then walk away
+        var tg = mgr.create(sp, new ItemStack(Registration.XLR_CABLE), xlr, desk.south(2).below(), Direction.UP, new net.minecraft.world.phys.Vec3(35.5, y, 26.5));
+        if (tg != null && mgr.testPlug(sp, tg, 1, desk, dev.tonyd365.venuesound.block.PortLayout.Dir.IN, 2)) {
+            boolean[] r = mgr.testTangle(sp, tg);
+            VenueSound.LOGGER.info("selftest: cable tangle heldWhileLooped={} poppedAfterPull={} straightened={}", r[0], r[1], r[2]);
+            mgr.testRemove(sp, tg);
+            mgr.relinkNow();
+        }
         // loose heads to look at: TRS cable, adapters
         mgr.create(sp, new ItemStack(Registration.AUDIO_CABLE), dev.tonyd365.venuesound.block.CableType.AUDIO, new BlockPos(29, y - 1, 23), Direction.UP,
                 new net.minecraft.world.phys.Vec3(29.5, y, 23.2));

@@ -32,7 +32,7 @@
   "message.venuesound.cable_outputs_full": "这个设备没有空的输出口了。",
   "message.venuesound.cable_wrong_way": "这两个设备不能按这个方向连接。",
   "message.venuesound.cable_already": "已经连接过了。",
-  "tooltip.venuesound.cable_help2": "右键线头或线身可拖动 · 潜行 + 右键：收线",
+  "tooltip.venuesound.cable_help2": "右键线头或线身拖动 · 潜行 + 右键：理直（再按一次：收起）",
   "screen.venuesound.src_rx": "接收 %s",
   "screen.venuesound.src_mic": "立麦",
   "screen.venuesound.src_deck": "播放机",
@@ -147,7 +147,7 @@
   "message.venuesound.cable_no_mate": "%s 和 %s 对不上：公头要插同种接口的母头。请用转接头。",
   "message.venuesound.cable_held_by_other": "这根线正被别人拿着。",
   "message.venuesound.cable_picked_up": "线已收起。",
-  "message.venuesound.cable_taut": "线拉紧了：另一头还插着。",
+  "message.venuesound.cable_taut": "线缆绷紧了：继续拉，插头会被拔出。",
   "message.venuesound.cable_yanked": "你把线硬生生扯掉了！",
   "message.venuesound.cable_signal": "信号已接通。",
   "message.venuesound.wired_mic_needs_xlr": "麦克风要插卡侬母头。",
@@ -157,5 +157,6 @@
   "message.venuesound.wired_mic_no_phantom": "麦克风经非卡侬转接头接入：幻象电源送不到，所以没有声音。",
   "message.venuesound.cable_speaker_level": "音箱电平不能接到话筒或线路输入，会烧坏输入。功放输出只能接无源音箱。",
   "message.venuesound.cable_level_low": "已连接，但这是话筒电平进线路输入：声音很小。请接调音台的话筒输入（卡侬）或经 DI/话放。",
-  "message.venuesound.cable_level_hot": "已连接，但这是线路电平进话筒放大器：信号太热。请把通道增益调低，或改用大三芯（TRS）输入。"
+  "message.venuesound.cable_level_hot": "已连接，但这是线路电平进话筒放大器：信号太热。请把通道增益调低，或改用大三芯（TRS）输入。",
+  "message.venuesound.cable_relaid": "线缆已理直。再次潜行 + 右键可收起。"
 }

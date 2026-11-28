@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **Cables no longer trap you**: "taut" is now the straight-line distance to the plug against the
+  cable's length, so loops and knots from walking round a plugged cable don't hold you back. At
+  full length the cable resists instead of stopping you, and about two seconds of pulling pops the
+  plug out. A rope snagged on a block slides free.
+- **Sneak + right-click a plugged-in cable straightens it** out from the plug; do it again to coil
+  it up.
+
 ## 1.0.0 (2026-11-28)
 
 The first public version.
