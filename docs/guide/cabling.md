@@ -72,6 +72,23 @@ have male pins, so the cable's female end goes there; every input is female. TRS
 sockets take plugs. An adapter is a small rigid part: right-click a socket, a surface or a
 cable's head with it to put it on.
 
+## Bundling cables into a snake (breakout)
+
+The **Multicore snake** item also sleeves several cables of the **same type** (say, eight XLR mic
+cables) into one thick snake, with a fan-out (breakout) at each end:
+
+- Right-click a cable with the snake in your hand: the snake goes on round it.
+- Right-click more cables of the same type with the same snake: each joins the bundle.
+- Use the snake in the air to set how long the separate tails are at the head end (1, 2, 3, 4, 6
+  or 8 blocks); sneak + use in the air sets the tails at the other end. The rest of each cable runs
+  inside the snake.
+- Sneak + right-click a bundled cable (or the snake) with the snake in your hand to unbundle: the
+  cables lie loose again, each still plugged in as it was.
+
+The bundle moves as one thick cable with its own rope physics (drag it by the middle); the tails
+are ordinary cable that fans out to each plug. Every cable inside keeps its own signal path,
+phantom power and plugs, exactly as if it were separate. Bundling doesn't use up the snake item.
+
 ## Wired condenser microphone
 
 A handheld mic on a cable. Drag the **female** end of an XLR cable, hold the mic in your main hand

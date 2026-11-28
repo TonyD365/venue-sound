@@ -41,6 +41,8 @@ public final class CableClient {
     /** One cable as the client knows it. */
     static final class View {
         CableType type;
+        /** The trunk of a bundle: no heads of its own, its members fan out at the ends. */
+        boolean trunk;
         final Cable.State[] state = {Cable.State.FREE, Cable.State.FREE};
         final Vec3[] normal = {new Vec3(0, 1, 0), new Vec3(0, 1, 0)};
         final UUID[] micPlayer = new UUID[2];
@@ -65,6 +67,7 @@ public final class CableClient {
         ClientNet.receive(CablePackets.STATE, (client, buf) -> {
             int id = buf.readVarInt();
             CableType type = CableType.byId(buf.readUtf());
+            boolean trunk = buf.readBoolean();
             Cable.State[] st = new Cable.State[2];
             Vec3[] nm = new Vec3[2];
             UUID[] mic = new UUID[2];
@@ -90,6 +93,7 @@ public final class CableClient {
                     CABLES.put(id, v);
                 }
                 v.type = type;
+                v.trunk = trunk;
                 for (int e = 0; e < 2; e++) {
                     v.state[e] = st[e];
                     v.normal[e] = nm[e];
@@ -216,7 +220,7 @@ public final class CableClient {
         View v = CABLES.get(h.id());
         boolean head = h.node() == 0 || h.node() == v.last();
         FriendlyByteBuf buf = PacketByteBufs.create();
-        if (head && !mc.player.isShiftKeyDown() && mc.player.getMainHandItem().getItem() instanceof AudioCableItem
+        if (head && !v.trunk && !mc.player.isShiftKeyDown() && mc.player.getMainHandItem().getItem() instanceof AudioCableItem
                 && v.state[h.node() == 0 ? 0 : 1] != Cable.State.JOINED) {
             buf.writeVarInt(h.id());
             buf.writeByte(h.node() == 0 ? 0 : 1);
@@ -296,7 +300,7 @@ public final class CableClient {
             if (!v.type.adapter()) {
                 wire(vc, m, p, v.type);
             }
-            for (int e = 0; e < 2; e++) {
+            for (int e = 0; e < 2 && !v.trunk; e++) {
                 int i = e == 0 ? 0 : v.last();
                 int j = e == 0 ? 1 : v.last() - 1;
                 Vec3 out = p[i].subtract(p[j]);

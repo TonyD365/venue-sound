@@ -158,5 +158,14 @@
   "message.venuesound.cable_speaker_level": "音箱电平不能接到话筒或线路输入，会烧坏输入。功放输出只能接无源音箱。",
   "message.venuesound.cable_level_low": "已连接，但这是话筒电平进线路输入：声音很小。请接调音台的话筒输入（卡侬）或经 DI/话放。",
   "message.venuesound.cable_level_hot": "已连接，但这是线路电平进话筒放大器：信号太热。请把通道增益调低，或改用大三芯（TRS）输入。",
-  "message.venuesound.cable_relaid": "线缆已理直。再次潜行 + 右键可收起。"
+  "message.venuesound.cable_relaid": "线缆已理直。再次潜行 + 右键可收起。",
+  "message.venuesound.bundle_started": "已套上蛇缆。继续点击同类线缆加入；对空使用蛇缆可设置分线长度。",
+  "message.venuesound.bundle_added": "已加入蛇缆：捆中共 %s 根线。",
+  "message.venuesound.bundle_already": "已在一条 %s 芯的蛇缆中。手持蛇缆潜行点击可拆捆。",
+  "message.venuesound.bundle_same_type": "一条蛇缆只能捆同一种线缆。",
+  "message.venuesound.bundle_no_adapter": "转接头不能放进蛇缆。",
+  "message.venuesound.bundle_tails_long": "分线比线缆还长：没有可以捆的主干了。",
+  "message.venuesound.bundle_removed": "已拆下蛇缆：%s 根线重新散开，仍保持原来的连接。",
+  "message.venuesound.bundle_none": "先手持蛇缆点击一根线缆来开始捆扎。",
+  "message.venuesound.bundle_tails": "分线长度：头端 %s 格，尾端 %s 格。"
 }

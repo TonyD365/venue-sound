@@ -1046,6 +1046,10 @@ W = Black Wool, C = Redstone Comparator. (Any column works.)
 The thick multi-channel cable from the stage to the mixing position. It only runs from a stage
 box's **SNAKE** socket to a console input (or to a wall outlet on the way).
 
+It also bundles loose cables: right-click cables of one type with it to sleeve them into one snake
+that fans out into tails at both ends (use it in the air to set the tail lengths, sneak-click to
+unbundle). See [Bundling cables into a snake](cabling.md#bundling-cables-into-a-snake-breakout).
+
 **Recipe** (1 snake):
 
 ```

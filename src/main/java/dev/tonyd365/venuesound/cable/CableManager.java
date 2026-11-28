@@ -9,6 +9,7 @@ import dev.tonyd365.venuesound.block.CableType;
 import dev.tonyd365.venuesound.block.DeviceBlock;
 import dev.tonyd365.venuesound.block.MixerBlockEntity;
 import dev.tonyd365.venuesound.block.PortLayout;
+import dev.tonyd365.venuesound.compat.StackData;
 import dev.tonyd365.venuesound.item.AudioCableItem;
 import dev.tonyd365.venuesound.item.WiredMicItem;
 import dev.tonyd365.venuesound.net.CablePackets;
@@ -224,6 +225,9 @@ public final class CableManager extends SavedData {
             return;
         }
         actor = player.getUUID();
+        if (bundleClick(player, stack, type, t, false)) {
+            return;
+        }
         Cable.End te = t.ends[targetEnd];
         if (te.state == Cable.State.JOINED) {
             warn(player, "message.venuesound.cable_end_busy");
@@ -331,6 +335,18 @@ public final class CableManager extends SavedData {
             warn(player, "message.venuesound.cable_held_by_other");
             return;
         }
+        ItemStack hand = player.getMainHandItem();
+        if (hand.getItem() instanceof AudioCableItem item && bundleClick(player, hand, item.cableType(), c, sneak)) {
+            return;
+        }
+        if (c.trunk()) {
+            if (sneak) {
+                unbundle(c, player);
+                return;
+            }
+            // the trunk is dragged by its middle: its ends belong to the breakouts
+            node = Math.max(1, Math.min(c.last() - 1, node));
+        }
         if (sneak) {
             int fixedEnd = -1;
             for (int e = 0; e < 2; e++) {
@@ -424,7 +440,7 @@ public final class CableManager extends SavedData {
             warn(player, "message.venuesound.cable_join_head");
             return;
         }
-        if (t == c && targetEnd == end) {
+        if (t == c && targetEnd == end || t.trunk()) {
             return;
         }
         if (t.ends[targetEnd].state == Cable.State.JOINED) {
@@ -589,6 +605,7 @@ public final class CableManager extends SavedData {
                 }
             }
         }
+        couple();
         // physics
         for (Cable c : cables.values()) {
             boolean active = c.holder != null || c.still < 40 || c.ends[0].state == Cable.State.MIC || c.ends[1].state == Cable.State.MIC
@@ -596,7 +613,8 @@ public final class CableManager extends SavedData {
             if (!active || !level.isLoaded(BlockPos.containing(c.nodes[0])) || !level.isLoaded(BlockPos.containing(c.nodes[c.last()]))) {
                 continue;
             }
-            double m = c.step(level, joinedTarget(c, 0), joinedTarget(c, 1));
+            double m = c.trunk() ? c.step(level, breakoutTarget(c, 0), breakoutTarget(c, 1))
+                    : c.step(level, joinedTarget(c, 0), joinedTarget(c, 1));
             if (m > 0.002) {
                 if (c.still >= 40) {
                     c.still = 0;
@@ -958,7 +976,252 @@ public final class CableManager extends SavedData {
         }
     }
 
+    // ------------------------------------------------------------------ bundles (multicore snake round several cables)
+
+    /** Tail lengths the multicore snake offers at each breakout, in blocks. */
+    private static final double[] TAILS = {1, 2, 3, 4, 6, 8};
+
+    /** The trunk a cable is bundled into, or null. */
+    @Nullable
+    public Cable bundleOf(Cable c) {
+        if (c.trunk()) {
+            return c;
+        }
+        for (Cable t : cables.values()) {
+            if (t.trunk()) {
+                for (int m : t.members) {
+                    if (m == c.id) {
+                        return t;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * The multicore snake used on a cable: sneak-click unbundles the bundle it is in; a click
+     * sleeves it into the bundle this snake is building (a new one if none). Only for cables
+     * (not adapters, not snakes); false if the click is not about bundling.
+     */
+    private boolean bundleClick(ServerPlayer player, ItemStack stack, CableType tool, Cable c, boolean sneak) {
+        if (tool != CableType.SNAKE || c.type == CableType.SNAKE && !c.trunk()) {
+            return false;
+        }
+        Cable b = bundleOf(c);
+        if (sneak) {
+            if (b == null) {
+                return false;
+            }
+            unbundle(b, player);
+            return true;
+        }
+        if (c.trunk()) {
+            return false; // drag the trunk
+        }
+        if (b != null) {
+            say(player, "message.venuesound.bundle_already", b.members.length);
+            return true;
+        }
+        if (c.type.adapter()) {
+            warn(player, "message.venuesound.bundle_no_adapter");
+            return true;
+        }
+        Cable building = StackData.read(stack).contains("Bundle") ? cables.get(StackData.read(stack).getInt("Bundle")) : null;
+        if (building != null && building.trunk() && cables.containsKey(building.members[0]) && cables.get(building.members[0]).type == c.type
+                && near(player, building.nodes[building.nodes.length / 2])) {
+            int[] more = java.util.Arrays.copyOf(building.members, building.members.length + 1);
+            more[more.length - 1] = c.id;
+            Cable t = bundle(building.id, more, building.tail0, building.tail1);
+            if (t == null) {
+                warn(player, "message.venuesound.bundle_tails_long");
+            } else {
+                say(player, "message.venuesound.bundle_added", more.length);
+                click(c.nodes[c.nodes.length / 2], 1.2F);
+            }
+            return true;
+        }
+        if (building != null && building.trunk() && cables.containsKey(building.members[0]) && cables.get(building.members[0]).type != c.type) {
+            warn(player, "message.venuesound.bundle_same_type");
+            return true;
+        }
+        double tail = Math.min(2, c.restLength() / 4);
+        Cable t = bundle(nextId++, new int[]{c.id}, tail, tail);
+        if (t == null) {
+            warn(player, "message.venuesound.bundle_tails_long");
+            return true;
+        }
+        StackData.edit(stack, tag -> tag.putInt("Bundle", t.id));
+        say(player, "message.venuesound.bundle_started");
+        click(c.nodes[c.nodes.length / 2], 1.2F);
+        return true;
+    }
+
+    /**
+     * Makes (or remakes) the trunk {@code id} round {@code members}, every member keeping
+     * {@code tail0} / {@code tail1} blocks free at its ends. Null (nothing changed) if the tails leave no core.
+     */
+    @Nullable
+    public Cable bundle(int id, int[] members, double tail0, double tail1) {
+        Cable first = cables.get(members[0]);
+        if (first == null) {
+            return null;
+        }
+        int a = Cable.breakout(first, 0, tail0), b = Cable.breakout(first, 1, tail1);
+        if (b - a < 2) {
+            return null;
+        }
+        Cable old = cables.get(id);
+        Vec3[] path = new Vec3[b - a + 1];
+        for (int k = 0; k < path.length; k++) {
+            Vec3 sum = Vec3.ZERO;
+            for (int m : members) {
+                Cable mc = cables.get(m);
+                sum = sum.add(mc.nodes[Math.min(mc.last(), a + k)]);
+            }
+            path[k] = sum.scale(1.0 / members.length);
+        }
+        Cable t = new Cable(id, CableType.SNAKE, path, first.segment);
+        t.members = members;
+        t.tail0 = tail0;
+        t.tail1 = tail1;
+        if (old != null && old.trunk()) {
+            for (int m : old.members) {
+                Cable mc = cables.get(m);
+                if (mc != null) {
+                    java.util.Arrays.fill(mc.pins, null);
+                }
+            }
+        }
+        cables.put(id, t);
+        changed(t);
+        couple();
+        return t;
+    }
+
+    /** Takes the snake off: the cables inside lie loose again, each still plugged in as it was. */
+    public void unbundle(Cable trunk, @Nullable ServerPlayer player) {
+        if (!trunk.trunk()) {
+            return;
+        }
+        for (int m : trunk.members) {
+            Cable mc = cables.get(m);
+            if (mc != null) {
+                java.util.Arrays.fill(mc.pins, null);
+                changed(mc);
+            }
+        }
+        cables.remove(trunk.id);
+        topology = true;
+        setDirty();
+        Set<UUID> w = watchers.remove(trunk.id);
+        if (w != null) {
+            for (UUID u : w) {
+                if (level.getPlayerByUUID(u) instanceof ServerPlayer sp) {
+                    CablePackets.sendRemove(sp, trunk.id);
+                }
+            }
+        }
+        if (player != null) {
+            click(trunk.nodes[trunk.nodes.length / 2], 0.8F);
+            say(player, "message.venuesound.bundle_removed", trunk.members.length);
+        }
+    }
+
+    /** The multicore snake used in the air: sets the tail length at one breakout (sneak: the other) of the bundle it builds. */
+    public void cycleTail(ServerPlayer player, ItemStack stack, boolean otherEnd) {
+        Cable t = StackData.read(stack).contains("Bundle") ? cables.get(StackData.read(stack).getInt("Bundle")) : null;
+        if (t == null || !t.trunk()) {
+            say(player, "message.venuesound.bundle_none");
+            return;
+        }
+        double cur = otherEnd ? t.tail1 : t.tail0;
+        double next = TAILS[0];
+        for (double v : TAILS) {
+            if (v > cur + 1e-6) {
+                next = v;
+                break;
+            }
+        }
+        Cable n = bundle(t.id, t.members, otherEnd ? t.tail0 : next, otherEnd ? next : t.tail1);
+        if (n == null) {
+            n = bundle(t.id, t.members, otherEnd ? t.tail0 : TAILS[0], otherEnd ? TAILS[0] : t.tail1);
+        }
+        if (n != null) {
+            say(player, "message.venuesound.bundle_tails", fmt(n.tail0), fmt(n.tail1));
+        }
+    }
+
+    private static String fmt(double v) {
+        return v == Math.rint(v) ? String.valueOf((int) v) : String.format(java.util.Locale.ROOT, "%.1f", v);
+    }
+
+    /** Each member's core follows the trunk; a bundle whose cables are gone falls apart. */
+    private void couple() {
+        List<Cable> trunks = new ArrayList<>();
+        for (Cable c : cables.values()) {
+            if (c.trunk()) {
+                trunks.add(c);
+            }
+        }
+        for (Cable t : trunks) {
+            int[] alive = java.util.Arrays.stream(t.members).filter(cables::containsKey).toArray();
+            if (alive.length == 0) {
+                unbundle(t, null);
+                continue;
+            }
+            t.members = alive;
+            boolean awake = t.still < 40 || t.holder != null;
+            for (int m : alive) {
+                Cable mc = cables.get(m);
+                awake |= mc.still < 40 || mc.holder != null;
+                int a = Cable.breakout(mc, 0, t.tail0);
+                for (int k = 1; k < t.last(); k++) {
+                    if (a + k < mc.last()) {
+                        mc.pins[a + k] = t.nodes[k];
+                    }
+                }
+            }
+            if (awake) {
+                t.still = Math.min(t.still, 39);
+                for (int m : alive) {
+                    Cable mc = cables.get(m);
+                    mc.still = Math.min(mc.still, 39);
+                    moved.add(m);
+                }
+            }
+        }
+    }
+
+    /** Where a trunk's end sits: in the middle of its members' breakout points. */
+    @Nullable
+    private Vec3 breakoutTarget(Cable t, int end) {
+        Vec3 sum = Vec3.ZERO;
+        int n = 0;
+        for (int m : t.members) {
+            Cable mc = cables.get(m);
+            if (mc != null) {
+                sum = sum.add(mc.nodes[Cable.breakout(mc, end, end == 0 ? t.tail0 : t.tail1)]);
+                n++;
+            }
+        }
+        return n == 0 ? null : sum.scale(1.0 / n);
+    }
+
     // ------------------------------------------------------------------ self-test hooks
+
+    /** Bundles cables straight away with given tails (self-test). */
+    @Nullable
+    public Cable testBundle(int[] members, double tail0, double tail1) {
+        return bundle(nextId++, members, tail0, tail1);
+    }
+
+    /** Runs the cable physics for a number of ticks (self-test). */
+    public void testTicks(int n) {
+        for (int i = 0; i < n; i++) {
+            tick();
+        }
+    }
 
     /**
      * Tangle test: walks a player holding the free end in circles around the plug, then away.

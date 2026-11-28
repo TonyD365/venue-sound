@@ -113,6 +113,15 @@ public final class Cable {
     /** Tick of the last sneak-click straighten. */
     public long relaidAt = -1000;
 
+    /**
+     * Set on the trunk of a bundle (a multicore snake sleeved round several cables of one type):
+     * the ids of the cables inside. Each member's core nodes follow this trunk; its tails stay
+     * free and fan out at both ends. Null on an ordinary cable.
+     */
+    public int[] members;
+    /** Trunk only: how long each member's tail is at end 0 and end 1 of the members, in blocks. */
+    public double tail0, tail1;
+
     public Cable(int id, CableType type, boolean consumed, Vec3 start, Vec3 lay) {
         this.id = id;
         this.type = type;
@@ -143,6 +152,29 @@ public final class Cable {
             nodes[i] = p;
             previous[i] = p;
         }
+    }
+
+    /** A bundle trunk laid along {@code path}, with the members' segment length. */
+    public Cable(int id, CableType type, Vec3[] path, double segment) {
+        this.id = id;
+        this.type = type;
+        this.consumed = false;
+        this.segment = segment;
+        nodes = path.clone();
+        previous = path.clone();
+        pins = new Vec3[path.length];
+        ends[0].state = State.JOINED;
+        ends[1].state = State.JOINED;
+    }
+
+    public boolean trunk() {
+        return members != null;
+    }
+
+    /** Node of a member cable where the bundle starts ({@code end} 0) or ends (1), for these tail lengths. */
+    public static int breakout(Cable member, int end, double tail) {
+        int k = (int) Math.round(tail / member.segment);
+        return end == 0 ? k : member.last() - k;
     }
 
     public int last() {
@@ -438,11 +470,27 @@ public final class Cable {
             }
         }
         t.put("Pins", p);
+        if (members != null) {
+            t.putIntArray("Members", members);
+            t.putDouble("Tail0", tail0);
+            t.putDouble("Tail1", tail1);
+            t.putDouble("Segment", segment);
+        }
         return t;
     }
 
     public static Cable load(CompoundTag t) {
-        Cable c = new Cable(t.getInt("Id"), CableType.byId(t.getString("Type")), t.getBoolean("Consumed"), Vec3.ZERO, Vec3.ZERO);
+        Cable c;
+        if (t.contains("Members")) {
+            Vec3[] path = new Vec3[Math.max(2, t.getIntArray("Nodes").length / 3)];
+            java.util.Arrays.fill(path, Vec3.ZERO);
+            c = new Cable(t.getInt("Id"), CableType.byId(t.getString("Type")), path, t.getDouble("Segment"));
+            c.members = t.getIntArray("Members");
+            c.tail0 = t.getDouble("Tail0");
+            c.tail1 = t.getDouble("Tail1");
+        } else {
+            c = new Cable(t.getInt("Id"), CableType.byId(t.getString("Type")), t.getBoolean("Consumed"), Vec3.ZERO, Vec3.ZERO);
+        }
         ListTag e = t.getList("Ends", Tag.TAG_COMPOUND);
         for (int i = 0; i < 2 && i < e.size(); i++) {
             c.ends[i].read(e.getCompound(i));

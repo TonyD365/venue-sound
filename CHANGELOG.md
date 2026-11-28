@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Snake bundles**: the Multicore snake now also sleeves several cables of one type into a
+  single thick snake with its own physics, fanning out into separate tails at both ends. Use it
+  in the air to set the tail length at each breakout; sneak-click to unbundle. Every cable inside
+  keeps its own signal path.
 - **Wall outlets dig a hole through the wall**: placed on a wall, an outlet removes the block
   behind it and gains four rear sockets on the same lines as S1-S4, so the link between two
   outlets can run behind the wall.

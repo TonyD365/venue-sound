@@ -227,6 +227,7 @@ public final class SelfTest {
             mgr.testRemove(sp, tg);
             mgr.relinkNow();
         }
+        snake(level, sp, mgr, y);
         // loose heads to look at: TRS cable, adapters
         mgr.create(sp, new ItemStack(Registration.AUDIO_CABLE), dev.tonyd365.venuesound.block.CableType.AUDIO, new BlockPos(29, y - 1, 23), Direction.UP,
                 new net.minecraft.world.phys.Vec3(29.5, y, 23.2));
@@ -278,5 +279,53 @@ public final class SelfTest {
         mgr.relinkNow();
         mgr.releaseHeld(sp);
         VenueSound.LOGGER.info("selftest: outlets linked={}", ok);
+    }
+
+    /** Snake: three mic cables bundled into one trunk, tails set, signals checked through it, then unbundled. */
+    private static void snake(ServerLevel level, ServerPlayer sp, dev.tonyd365.venuesound.cable.CableManager mgr, int y) {
+        var xlr = dev.tonyd365.venuesound.block.CableType.XLR;
+        BlockPos desk = new BlockPos(56, y, 34);
+        place(level, Registration.MIXER24, desk, Direction.NORTH);
+        int n = 3;
+        int[] ids = new int[n];
+        BlockPos[] mics = new BlockPos[n];
+        boolean plugged = true;
+        for (int i = 0; i < n; i++) {
+            mics[i] = new BlockPos(54 + i * 2, y, 12);
+            place(level, Registration.STAND_MIC, mics[i], Direction.SOUTH);
+            var c = mgr.create(sp, new ItemStack(Registration.XLR_CABLE), xlr, mics[i], Direction.SOUTH, net.minecraft.world.phys.Vec3.atCenterOf(mics[i]));
+            plugged &= c != null && mgr.testPlug(sp, c, 1, desk, dev.tonyd365.venuesound.block.PortLayout.Dir.IN, 4 + i);
+            ids[i] = c == null ? -1 : c.id;
+        }
+        var trunk = mgr.testBundle(ids, 2, 4);
+        mgr.testTicks(200);
+        boolean bundled = trunk != null && mgr.cable(trunk.id) == trunk && trunk.members.length == n;
+        // the core of every member runs inside the trunk; its tails are the set length and fan out
+        boolean coreFollows = bundled, tails = bundled, split = bundled;
+        for (int i = 0; bundled && i < n; i++) {
+            var m = mgr.cable(ids[i]);
+            int a = dev.tonyd365.venuesound.cable.Cable.breakout(m, 0, 2), b = dev.tonyd365.venuesound.cable.Cable.breakout(m, 1, 4);
+            coreFollows &= m.nodes[a + trunk.last() / 2].distanceTo(trunk.nodes[trunk.last() / 2]) < 1e-6 && b - a == trunk.last();
+            tails &= Math.abs(a * m.segment - 2) < m.segment && Math.abs((m.last() - b) * m.segment - 4) < m.segment;
+            for (int j = 0; j < i; j++) {
+                var o = mgr.cable(ids[j]);
+                split &= m.nodes[0].distanceTo(o.nodes[0]) > 1 && m.nodes[m.last()].distanceTo(o.nodes[o.last()]) > 0.1;
+            }
+        }
+        mgr.relinkNow();
+        boolean signal = true;
+        for (int i = 0; i < n; i++) {
+            signal &= level.getBlockEntity(mics[i]) instanceof AudioNodeBlockEntity m && m.hasLink(desk, 4 + i);
+        }
+        VenueSound.LOGGER.info("selftest: snake bundle bundled={} plugged={} coreFollows={} tails={} split={} signal={} trunkNodes={}",
+                bundled, plugged, coreFollows, tails, split, signal, trunk == null ? 0 : trunk.nodes.length);
+        if (trunk != null) {
+            mgr.unbundle(trunk, null);
+        }
+        mgr.testTicks(5);
+        boolean loose = trunk != null && mgr.cable(trunk.id) == null && mgr.cable(ids[0]).pins[ids.length] == null;
+        mgr.relinkNow();
+        boolean still = level.getBlockEntity(mics[0]) instanceof AudioNodeBlockEntity m0 && m0.hasLink(desk, 4);
+        VenueSound.LOGGER.info("selftest: snake unbundled loose={} signalAfter={}", loose, still);
     }
 }
