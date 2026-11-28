@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 (2026-11-28)
 
 - **Adventure mode and cables**: new game rule `venuesoundAdventureCables` (off by default).
   Off: adventure players can use device panels but can't lay, plug, unplug, move, coil or label
