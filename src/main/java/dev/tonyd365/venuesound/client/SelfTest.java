@@ -8,6 +8,7 @@ import dev.tonyd365.venuesound.block.MixerBlockEntity;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -59,7 +60,8 @@ public final class SelfTest {
             new View(21.5, 5.2, 6.6, 180, 28, "selftest-pro-front.png"),
             new View(5.5, 9.5, 15.5, 180, 50, "selftest-vs24.png"),
             new View(32.5, 7.0, 28.0, 160, 38, "selftest-cables.png"),
-            new View(31.2, 5.3, 22.6, 200, 40, "selftest-cable-heads.png"));
+            new View(31.2, 5.3, 22.6, 200, 40, "selftest-cable-heads.png"),
+            new View(43.5, 6.6, 26.5, 180, 25, "selftest-outlets.png"));
 
     private SelfTest() {
     }
@@ -185,6 +187,7 @@ public final class SelfTest {
             v.addLink(console, 0, 1, java.util.List.of(), dev.tonyd365.venuesound.block.CableType.XLR);
         }
         cables(level, y);
+        outlets(level, y);
         VenueSound.LOGGER.info("selftest: devices placed");
     }
 
@@ -233,5 +236,41 @@ public final class SelfTest {
         mgr.releaseHeld(sp);
         // the mic cable would pull the camera player around: unplug it again for the screenshots
         sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+    }
+
+    /** Two wall outlets linked by one cable: two mics on the stage plate reach console IN 1 and IN 2. */
+    private static void outlets(ServerLevel level, int y) {
+        ServerPlayer sp = level.getServer().getPlayerList().getPlayers().get(0);
+        var mgr = dev.tonyd365.venuesound.cable.CableManager.get(level);
+        var xlr = dev.tonyd365.venuesound.block.CableType.XLR;
+        var in = dev.tonyd365.venuesound.block.PortLayout.Dir.IN;
+        for (int x = 39; x <= 48; x++) {
+            for (int dy = 0; dy < 3; dy++) {
+                level.setBlockAndUpdate(new BlockPos(x, y + dy, 19), Blocks.STONE_BRICKS.defaultBlockState());
+            }
+        }
+        BlockPos a = new BlockPos(40, y, 20);
+        BlockPos b = new BlockPos(47, y, 20);
+        BlockPos desk = new BlockPos(46, y, 23);
+        BlockPos m1 = new BlockPos(40, y, 23);
+        BlockPos m2 = new BlockPos(42, y, 23);
+        place(level, Registration.OUTLET, a, Direction.SOUTH);
+        place(level, Registration.OUTLET, b, Direction.SOUTH);
+        place(level, Registration.MIXER, desk, Direction.NORTH);
+        place(level, Registration.STAND_MIC, m1, Direction.NORTH);
+        place(level, Registration.STAND_MIC, m2, Direction.NORTH);
+        boolean ok = true;
+        BlockPos[][] runs = {{m1, a}, {m2, a}, {a, b}, {b, desk}, {b, desk}};
+        int[][] ports = {{0, 0}, {0, 1}, {3, 3}, {0, 0}, {1, 1}};
+        for (int i = 0; i < runs.length; i++) {
+            BlockPos from = runs[i][0];
+            var c = mgr.create(sp, new ItemStack(Registration.XLR_CABLE), xlr, from.south().below(), Direction.UP,
+                    net.minecraft.world.phys.Vec3.atCenterOf(from.south()).add(0, -0.45, 0));
+            ok &= c != null && mgr.testPlug(sp, c, 0, from, i < 2 ? dev.tonyd365.venuesound.block.PortLayout.Dir.OUT : in, ports[i][0])
+                    && mgr.testPlug(sp, c, 1, runs[i][1], in, ports[i][1]);
+        }
+        mgr.relinkNow();
+        mgr.releaseHeld(sp);
+        VenueSound.LOGGER.info("selftest: outlets linked={}", ok);
     }
 }

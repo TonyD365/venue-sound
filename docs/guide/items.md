@@ -96,6 +96,8 @@ B = Iron Bars, R = Redstone Dust, K = Black Concrete.
 | Right-click | Next channel (1-16, then back to 1). The channel shows above the hotbar |
 | Sneak + right-click | Mute / unmute. The tooltip shows Live or Muted |
 
+<img src="../images/outlets-linked.jpg" alt="Two wall outlets linked by one cable" width="480">
+
 **Hookups**: set it to the channel of a [Wireless Receiver](#wireless-receiver); the receiver is
 cabled to the console.
 
@@ -1146,7 +1148,7 @@ clips can be as long as the cable's run length.
 
 A passive patch point: a plate with four sockets, like the wall boxes that link a stage to a
 control room. Cables run into it and on to other outlets, a console, an amplifier or speakers.
-One outlet can also split one signal to several cables.
+Like a real wall box, **S1-S4 are four separate lines**: what goes into S1 only comes out of S1.
 
 **Recipe** (4 outlets):
 
@@ -1169,8 +1171,13 @@ floor or ceiling, it faces you.
 
 Up to 8 cables can leave one outlet.
 
-**Hookups**: stage receiver OUT → outlet S1 on the stage wall; outlet S2 on the same wall → outlet
-S1 in the control room; that outlet's S2 → console IN. Speaker cable may pass through outlets.
+**Linking two outlets**: run one cable from any socket of one outlet to any socket of the other.
+That cable is the wiring behind the wall and carries all four lines: S1 on one plate comes out at
+S1 on the other, S2 at S2, and so on.
+
+**Hookups**: mic 1 → stage outlet S1, mic 2 → stage outlet S2; one cable links the stage outlet to
+the control-room outlet; control-room S1 → console IN 1, S2 → console IN 2. Two cables in the same
+socket share that line (a splitter). Speaker cable may pass through outlets.
 
 ### Stage Box 8 ch
 
