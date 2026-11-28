@@ -276,6 +276,20 @@ public final class SelfTest {
             ok &= c != null && mgr.testPlug(sp, c, 0, from, i < 2 ? dev.tonyd365.venuesound.block.PortLayout.Dir.OUT : in, ports[i][0])
                     && mgr.testPlug(sp, c, 1, runs[i][1], in, ports[i][1]);
         }
+        // Line Labels: two on the first mic cable, a third put on and taken off again
+        mgr.relinkNow();
+        sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Registration.LINE_LABEL, 3));
+        sp.teleportTo(m1.getX() + 0.5, m1.getY(), m1.getZ() + 1.5);
+        var lc = mgr.cableAt(m1);
+        if (lc != null) {
+            mgr.addLabel(sp, lc.id, Math.min(lc.last(), 3), "VOX 1");
+            mgr.addLabel(sp, lc.id, Math.min(lc.last(), 8), "STAGE L");
+            mgr.addLabel(sp, lc.id, Math.min(lc.last(), 5), "TEMP");
+            int put = lc.labels.size();
+            mgr.removeLabel(sp, lc.id, 2);
+            VenueSound.LOGGER.info("selftest: line labels put={} left={}", put, lc.labels.size());
+        }
+        sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         mgr.relinkNow();
         mgr.releaseHeld(sp);
         VenueSound.LOGGER.info("selftest: outlets linked={}", ok);

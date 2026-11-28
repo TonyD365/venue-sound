@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Line Label**: a new item (paper + string). Right-click any point of a cable to clip on a
+  label with your text; any number per cable. Sneak + right-click a label twice to take it off
+  (it drops outside creative). Saved with the world and visible to every player.
+
 ## 1.1.0 (2026-11-28)
 
 - **Snake bundles**: the Multicore snake now also sleeves several cables of one type into a

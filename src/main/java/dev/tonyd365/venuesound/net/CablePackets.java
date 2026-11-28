@@ -25,6 +25,10 @@ public final class CablePackets {
     public static final ResourceLocation PLACE = VenueSound.id("cable_place");
     /** C2S: the cable item in the main hand used on a cable's head. */
     public static final ResourceLocation ATTACH = VenueSound.id("cable_attach");
+    /** C2S: a Line Label from the main hand clipped onto node N of cable ID, with its text. */
+    public static final ResourceLocation LABEL = VenueSound.id("cable_label");
+    /** C2S: take label I off cable ID. */
+    public static final ResourceLocation UNLABEL = VenueSound.id("cable_unlabel");
     /** S2C: one cable's whole state. */
     public static final ResourceLocation STATE = VenueSound.id("cable_state");
     /** S2C: a cable is gone (or out of sight). */
@@ -37,6 +41,8 @@ public final class CablePackets {
         Net.toServer(GRAB);
         Net.toServer(PLACE);
         Net.toServer(ATTACH);
+        Net.toServer(LABEL);
+        Net.toServer(UNLABEL);
         Net.toClient(STATE);
         Net.toClient(REMOVE);
     }
@@ -60,6 +66,15 @@ public final class CablePackets {
             } else {
                 server.execute(() -> manager(player).placeOnBlock(player, null, Direction.UP, player.position()));
             }
+        });
+        Net.receive(LABEL, (server, player, buf) -> {
+            int id = buf.readVarInt(), node = buf.readVarInt();
+            String text = buf.readUtf(64);
+            server.execute(() -> manager(player).addLabel(player, id, node, text));
+        });
+        Net.receive(UNLABEL, (server, player, buf) -> {
+            int id = buf.readVarInt(), index = buf.readVarInt();
+            server.execute(() -> manager(player).removeLabel(player, id, index));
         });
         Net.receive(ATTACH, (server, player, buf) -> {
             int id = buf.readVarInt(), end = buf.readByte();
@@ -105,6 +120,11 @@ public final class CablePackets {
             buf.writeFloat((float) (n.x - o.x));
             buf.writeFloat((float) (n.y - o.y));
             buf.writeFloat((float) (n.z - o.z));
+        }
+        buf.writeVarInt(c.labels.size());
+        for (Cable.Label l : c.labels) {
+            buf.writeVarInt(l.node());
+            buf.writeUtf(l.text(), 64);
         }
         Net.send(player, STATE, buf);
     }
