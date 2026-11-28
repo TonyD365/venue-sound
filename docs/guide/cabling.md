@@ -17,7 +17,7 @@ laid on a surface, **red** loose.
 
 In creative mode one item lays any number of cables. In survival (and every other mode) **one
 item makes exactly one cable**: the item is used up, and you get it back when you coil the cable
-up.
+up. **Coiling a cable up in creative mode gives no item back**: only survival returns the item.
 
 ## Dragging, unplugging and coiling up
 

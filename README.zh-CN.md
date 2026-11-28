@@ -13,6 +13,7 @@
 <p align="center">
   <a href="https://github.com/TonyD365/venue-sound/releases/latest"><b>⬇️ 下载</b></a> ·
   <a href="https://tonyd365.github.io/venue-sound/">主页</a> ·
+  <a href="https://tonyd365.github.io/venue-sound/wiki/index.zh-CN.html">Wiki</a> ·
   <a href="docs/guide/README.md">使用指南（英文）</a> ·
   <a href="#快速上手">快速上手</a> ·
   <a href="#设备一览">设备</a> ·

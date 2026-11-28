@@ -20,6 +20,8 @@ GUIDE = Path(__file__).resolve().parent.parent / "docs" / "guide"
 # Guide file -> wiki page, in sidebar order (README is the wiki's Home).
 PAGES = {
     "README.md": ("Home", None),
+    "tutorial.md": ("Tutorial", "Tutorial: your first concert"),
+    "tutorial.zh-CN.md": ("Tutorial-zh-CN", "教程：你的第一场演出"),
     "getting-started.md": ("Getting-started", "Getting started"),
     "signal-chain.md": ("The-signal-chain", "The signal chain"),
     "devices.md": ("Devices", "Devices"),
