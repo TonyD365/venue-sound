@@ -164,6 +164,13 @@ public class MixerBlock extends DeviceBlock {
                         level.playSound(null, main, SoundEvents.STONE_BUTTON_CLICK_ON, SoundSource.BLOCKS, 0.3F, 1.7F);
                     }
                 }
+                case SCREEN -> {
+                    int tap = MixerLayout.screenAt(c, p.u(), p.depth());
+                    if (tap != MixerLayout.SCREEN_NONE && tap != MixerLayout.SCREEN_TITLE && PanelInput.press(player, main, "screen." + tap)) {
+                        mixer.screenTap(tap);
+                        level.playSound(null, main, SoundEvents.STONE_BUTTON_CLICK_ON, SoundSource.BLOCKS, 0.2F, 2.0F);
+                    }
+                }
                 default -> {
                 }
             }

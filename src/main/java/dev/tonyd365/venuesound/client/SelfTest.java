@@ -61,6 +61,7 @@ public final class SelfTest {
             new View(21.5, 5.4, 1.6, 0, 32, "selftest-pro-back.png"),
             new View(21.5, 5.2, 6.6, 180, 28, "selftest-pro-front.png"),
             new View(5.5, 9.5, 15.5, 180, 50, "selftest-vs24.png"),
+            new View(7.55, 5.55, 10.45, 180, 50, "selftest-vs24-scenes.png"),
             new View(32.5, 7.0, 28.0, 160, 38, "selftest-cables.png"),
             new View(31.2, 5.3, 22.6, 200, 40, "selftest-cable-heads.png"),
             new View(43.5, 6.6, 26.5, 180, 25, "selftest-outlets.png"),
@@ -179,6 +180,7 @@ public final class SelfTest {
             a.addLink(spk, 0, 0, java.util.List.of(), dev.tonyd365.venuesound.block.CableType.SPEAKER);
         }
         place(level, Registration.MIXER24, new BlockPos(3, y, 10), Direction.SOUTH);
+        vs24(level, new BlockPos(3, y, 10));
         // pro devices in a row behind the console
         net.minecraft.world.level.block.Block[] pro = {Registration.GRAPHIC_EQ, Registration.COMPRESSOR, Registration.FX_PROCESSOR,
                 Registration.CROSSOVER, Registration.DI_BOX, Registration.POWER_SEQUENCER, Registration.STAGE_BOX, Registration.STAGE_BOX_16,
@@ -310,6 +312,101 @@ public final class SelfTest {
         mgr.relinkNow();
         mgr.releaseHeld(sp);
         VenueSound.LOGGER.info("selftest: outlets linked={}", ok);
+    }
+
+    /** VS-24: an AUX 5 send reaches the AUX 5 OUT socket (and nothing else), and a stored scene comes back on recall. */
+    private static void vs24(ServerLevel level, BlockPos pos) {
+        dev.tonyd365.venuesound.block.MixerLayout L = dev.tonyd365.venuesound.block.MixerLayout.VS24;
+        // AUX routing through the signal engine: AUX 5 OUT feeds a wedge, MAIN L a FOH speaker
+        int bus5 = dev.tonyd365.venuesound.block.MixerLayout.busAux(5);
+        java.util.Map<String, Float> params = new java.util.HashMap<>(L.defaults());
+        params.put("fader.0", 0F); // FOH fader down: the wedge mix is pre-fader and still gets signal
+        var g = new dev.tonyd365.venuesound.audio.SignalEngine.Graph<String>() {
+            public dev.tonyd365.venuesound.audio.NodeKind kind(String n) {
+                return n.equals("desk") ? dev.tonyd365.venuesound.audio.NodeKind.MIXER : dev.tonyd365.venuesound.audio.NodeKind.SPEAKER;
+            }
+            public java.util.List<dev.tonyd365.venuesound.audio.SignalEngine.Edge<String>> outputs(String n) {
+                return !n.equals("desk") ? java.util.List.of() : java.util.List.of(
+                        new dev.tonyd365.venuesound.audio.SignalEngine.Edge<>("wedge5", bus5, 0),
+                        new dev.tonyd365.venuesound.audio.SignalEngine.Edge<>("wedge6", dev.tonyd365.venuesound.block.MixerLayout.busAux(6), 0),
+                        new dev.tonyd365.venuesound.audio.SignalEngine.Edge<>("foh", 0, 0));
+            }
+            public float param(String c, String k) {
+                return params.getOrDefault(k, 0F);
+            }
+            public int inputSlot(String c, String up) {
+                return 0;
+            }
+            public float ampLevel(String a) {
+                return 1F;
+            }
+            public boolean speakerOn(String s) {
+                return true;
+            }
+            public Object id(String n) {
+                return n;
+            }
+        };
+        short[] pcm = new short[960];
+        for (int i = 0; i < pcm.length; i++) {
+            pcm[i] = (short) (8000 * Math.sin(i * 0.06));
+        }
+        java.util.Map<String, Float> heard = new java.util.HashMap<>();
+        dev.tonyd365.venuesound.audio.SignalEngine.Sink<String> sink = (spk, f) -> {
+            float p = 0;
+            for (float x : f) {
+                p = Math.max(p, Math.abs(x));
+            }
+            heard.merge(spk, p, Math::max);
+        };
+        var engine = new dev.tonyd365.venuesound.audio.SignalEngine<String>();
+        engine.routeIntoConsole(g, "desk", 0, "s", pcm, sink);
+        boolean silentBefore = heard.getOrDefault("wedge5", 0F) == 0F;
+        params.put("aux5.0", 0.8F);
+        heard.clear();
+        for (int k = 0; k < 3; k++) {
+            engine.routeIntoConsole(g, "desk", 0, "s", pcm, sink);
+        }
+        boolean auxReaches = silentBefore && heard.getOrDefault("wedge5", 0F) > 1000F
+                && heard.getOrDefault("wedge6", 0F) == 0F && heard.getOrDefault("foh", 0F) == 0F;
+        boolean socket = dev.tonyd365.venuesound.block.PortLayout.ports("mixer24").stream()
+                .anyMatch(p -> p.label().equals("AUX 5") && p.index() == bus5 && p.dir() == dev.tonyd365.venuesound.block.PortLayout.Dir.OUT);
+        long auxOuts = dev.tonyd365.venuesound.block.PortLayout.ports("mixer24").stream().filter(p -> p.label().startsWith("AUX ")).count();
+        VenueSound.LOGGER.info("selftest: vs24 aux send AUX5 -> AUX 5 OUT reaches={} wedge5={} socket={} auxOuts={}",
+                auxReaches, heard.getOrDefault("wedge5", 0F), socket, auxOuts);
+
+        // scenes: tap the touch screen like a player would (same geometry as the clicks)
+        if (!(level.getBlockEntity(pos) instanceof MixerBlockEntity m)) {
+            VenueSound.LOGGER.info("selftest: vs24 scenes no console");
+            return;
+        }
+        var screen = L.byParam("scenes");
+        double colQ = screen.w() / 4, top = screen.depth() + screen.d() / 2;
+        double rowD = top - dev.tonyd365.venuesound.block.MixerLayout.SCREEN_TITLE_D - 0.5;
+        double rowScene3 = rowD - 2 * dev.tonyd365.venuesound.block.MixerLayout.SCREEN_ROW_D;
+        double btnD = screen.depth() - screen.d() / 2 + 0.6;
+        double left = screen.u() - colQ, right = screen.u() + colQ;
+        String[] keys = {"fader.0", "gain.0", "high.0", "mid.3", "low.7", "pan.0", "mute.1", "aux5.0", "aux8.12", "efx.2", "aux3.m", "main.l"};
+        float[] stored = {0.4F, 1.5F, 4F, -6F, 8F, -0.6F, 1F, 0.7F, 0.3F, 0.5F, 0.6F, 0.8F};
+        for (int i = 0; i < keys.length; i++) {
+            m.set(keys[i], stored[i]);
+        }
+        m.screenTap(dev.tonyd365.venuesound.block.MixerLayout.screenAt(screen, left, rowScene3)); // pick Scene 3
+        m.screenTap(dev.tonyd365.venuesound.block.MixerLayout.screenAt(screen, left, btnD)); // STORE
+        boolean picked = m.selectedScene() == 2 && m.hasScene(2);
+        for (String k : keys) {
+            m.set(k, k.startsWith("mute") ? 0F : 0.1F);
+        }
+        m.screenTap(dev.tonyd365.venuesound.block.MixerLayout.screenAt(screen, right, btnD)); // RECALL
+        boolean restored = true;
+        for (int i = 0; i < keys.length; i++) {
+            restored &= m.get(keys[i]) == stored[i];
+        }
+        // a couple more scenes for the screenshot; Scene 2 selected, Scene 3 active
+        m.storeScene(0);
+        m.set("scene.sel", 1);
+        m.recallScene(2);
+        VenueSound.LOGGER.info("selftest: vs24 scenes picked={} restored={} active={}", picked, restored, m.activeScene() + 1);
     }
 
     /** Snake: three mic cables bundled into one trunk, tails set, signals checked through it, then unbundled. */

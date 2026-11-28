@@ -68,7 +68,7 @@ on its model. Full details: [signal chain guide](docs/guide/signal-chain.md).
 | Group | Devices |
 |---|---|
 | **Sources** | Wireless mic (16 channels), headset and lavalier mics you wear, stand, gooseneck podium and hanging choir mics, media deck (mp3/wav), video capture zone for WATERFrAMES screens |
-| **Mixing** | VS-12 console (8 mono + 2 stereo, 3×2 blocks), VS-24 console (16 mono + 4 stereo, 5×2 blocks): gain, peak LED, HI/MID/LOW EQ, AUX 1/2, EFX, pan, mute, PFL, faders, USB player, meters |
+| **Mixing** | VS-12 console (8 mono + 2 stereo, 3×2 blocks), VS-24 console (16 mono + 4 stereo, 5×2 blocks, 8 AUX mixes, scene store/recall touch screen): gain, peak LED, HI/MID/LOW EQ, AUX 1/2, EFX, pan, mute, PFL, faders, USB player, meters |
 | **Rack** | Power amplifier, graphic EQ, compressor/limiter, effects processor, crossover, power sequencer, rack cabinet |
 | **Speakers** | Line array module, flown line array with truss point, PA cabinet, 4×6 concert stack, floor wedge, subwoofer, in-ear monitor transmitter and earpiece |
 | **Cabling** | Physical cables with real plugs, extensions and adapters; XLR mic cable, speaker cable, multicore snake (also bundles cables, with breakout tails), stage box (8/16 ch), wall outlets with four separate lines S1–S4 (one cable links two outlets), DI box, cable clips, cable reel, line labels |

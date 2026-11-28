@@ -8,7 +8,7 @@
 |---|---|
 | GAIN + PEAK LED | Input level; PEAK lights when the strip is driven hard |
 | HI / MID / LOW | 3-band EQ, ±12 dB (8 kHz shelf, 1 kHz peak, 120 Hz shelf) |
-| AUX 1 / AUX 2 | Sends to the AUX outputs (monitors) |
+| AUX 1 / AUX 2 (VS-24: AUX 1–8) | Sends to the AUX outputs (monitors), before the fader |
 | EFX | Send to the effects unit (echo) |
 | PAN | Between MAIN L and MAIN R |
 | MUTE / PFL | Mute the strip / PFL light |
@@ -19,11 +19,25 @@
 USB player (display, prev / play / stop / next) feeding ST1 · effects return and delay time ·
 phones · level meters · AUX 1/2 masters (blue) · MAIN L/R (red).
 
+## VS-24: eight AUX mixes and scenes
+
+![The VS-24 scene screen and AUX masters](../images/vs24-scenes.jpg)
+
+- **AUX 1–8**: each strip has eight small colour-coded send knobs in pairs (1/2, 3/4, 5/6, 7/8),
+  with EFX and PAN side by side under them. The master section has an AUX master knob for each
+  mix, and the rear has **AUX OUT 1–8**, so every performer can have their own wedge or in-ear
+  mix. See [monitoring](monitoring.md).
+- **Scene screen** (top right): a touch screen with eight scenes. Right-click a scene to pick it,
+  then **STORE** saves every fader, gain, EQ, pan, mute, EFX and AUX send (and the masters) into
+  it, and **RECALL** puts them all back at once. +48V and the phones level are not part of a
+  scene, as on a real console. Scenes are saved with the console and every player sees them;
+  `ACTIVE n` shows the scene last stored or recalled.
+
 ## Sockets (rear side)
 
 All sockets are on the rear side, facing the stage, so cables don't hang in front of you: IN 1–8
 (VS-24: 1–16) and the stereo inputs behind each strip; MAIN L, MAIN R, AUX 1, AUX 2 behind the
-master section.
+master section (VS-24: MAIN L, MAIN R and AUX 1–8 in two rows of five).
 
 ![The console's rear sockets](../images/console-rear.jpg)
 

@@ -33,6 +33,9 @@ private mix.
 
 Example: singer on channel 1 from AUX 1, drummer on channel 2 from AUX 2.
 
+The **VS-24** has eight AUX mixes: AUX 1–8 send knobs on every strip, eight AUX master knobs and
+**AUX OUT 1–8** on the rear, so up to eight performers each get their own wedge or in-ear mix.
+
 ## Intercom
 
 The intercom lets the crew (director, stage manager, lighting, sound) talk to each other through
