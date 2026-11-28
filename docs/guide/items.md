@@ -1302,7 +1302,7 @@ A strip of tape for cables, like the labels on a real XLR run, so you can tell w
 
 | Action | Does |
 |---|---|
-| Right-click any point of a cable | Opens a text box: type the label (up to 32 characters) and press Enter. One item makes one label |
+| Right-click any point of a cable | Opens a text box: type the label (up to 32 characters), pick the tag colour with the Colour button and press Enter. One item makes one label |
 | Sneak + right-click a label twice | Takes it off; outside creative it drops as an item |
 
 A cable can carry any number of labels. Coiling the cable up gives its labels back. Labels are

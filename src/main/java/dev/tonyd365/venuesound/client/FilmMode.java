@@ -443,11 +443,11 @@ public final class FilmMode {
         for (int i = 0; i < ids.length; i++) {
             Cable c = mgr.cable(ids[i]);
             if (c != null) {
-                mgr.addLabel(sp, c.id, Math.min(c.last(), 2), names[i]);
+                mgr.addLabel(sp, c.id, Math.min(c.last(), 2), names[i], new int[]{0xE8B84A, 0x3FA34D, 0x3B7BD8}[i]);
             }
         }
         if (a != null) {
-            mgr.addLabel(sp, a.id, Math.min(a.last(), 2), "VOX 1");
+            mgr.addLabel(sp, a.id, Math.min(a.last(), 2), "VOX 1", 0xD0312B);
         }
         sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         Cable trunk = mgr.testBundle(ids, 2, 3);
