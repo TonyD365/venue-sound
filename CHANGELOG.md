@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 (2026-11-28)
 
 - **Snake bundles**: the Multicore snake now also sleeves several cables of one type into a
   single thick snake with its own physics, fanning out into separate tails at both ends. Use it
@@ -9,7 +9,6 @@
 - **Wall outlets dig a hole through the wall**: placed on a wall, an outlet removes the block
   behind it and gains four rear sockets on the same lines as S1-S4, so the link between two
   outlets can run behind the wall.
-
 - **Wall outlets are real wall boxes**: S1-S4 are four separate lines instead of one shared
   point. One cable between two outlets carries all four, so S1 on one plate comes out at S1 on
   the other. Builds that relied on S1 in, S2 out on the same plate need re-patching.
