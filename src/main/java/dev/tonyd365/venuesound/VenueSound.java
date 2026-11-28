@@ -30,6 +30,15 @@ public class VenueSound implements ModInitializer {
         dev.tonyd365.venuesound.net.ScrollPackets.registerServer();
         dev.tonyd365.venuesound.net.ParamPackets.registerServer();
         dev.tonyd365.venuesound.net.MeterPackets.registerServer();
+        dev.tonyd365.venuesound.net.CablePackets.registerCommon();
+        dev.tonyd365.venuesound.net.CablePackets.registerServer();
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_WORLD_TICK.register(
+                level -> dev.tonyd365.venuesound.cable.CableManager.get(level).tick());
+        net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+            for (net.minecraft.server.level.ServerLevel level : server.getAllLevels()) {
+                dev.tonyd365.venuesound.cable.CableManager.get(level).forget(handler.player);
+            }
+        });
 
         ServerBlockEntityEvents.BLOCK_ENTITY_LOAD.register((blockEntity, level) -> {
             if (blockEntity instanceof AudioNodeBlockEntity routed) {

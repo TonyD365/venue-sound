@@ -51,6 +51,96 @@ public final class PortLayout {
         }
     }
 
+    /** Signal level, as on real equipment. */
+    public enum Level {
+        /** Microphone level (about -50 dBu): needs a mic preamp. */
+        MIC,
+        /** Line level (+4 dBu balanced): consoles, processors, players, amplifier inputs. */
+        LINE,
+        /** Speaker level: tens of volts from an amplifier output, only for passive speakers. */
+        SPEAKER
+    }
+
+    /** What a socket sends out; null for a patch point that passes on whatever it gets (outlet, snake). */
+
+    public static Level sends(String device, Port port) {
+        return switch (device) {
+            case "receiver", "stand_mic", "gooseneck_mic", "choir_mic", "di_box", "stage_box", "stage_box_16" ->
+                    "SNAKE".equals(port.label()) ? null : Level.MIC;
+            case "amplifier" -> Level.SPEAKER;
+            case "outlet" -> null;
+            default -> Level.LINE;
+        };
+    }
+
+    /**
+     * What an input expects, given the plug in it: a console's combo input is a mic preamp for an
+     * XLR plug and a line input for a jack; passive speakers take speaker level; everything else
+     * is a line input. Null for a patch point.
+     */
+
+    public static Level expects(String device, Port port, Connector plug) {
+        Connector socket = connector(device, port);
+        if (socket == Connector.ANY || socket == Connector.MULTIPIN) {
+            return null;
+        }
+        if (socket == Connector.SPEAKON) {
+            return Level.SPEAKER;
+        }
+        if ((device.equals("mixer") || device.equals("mixer24")) && socket == Connector.COMBO) {
+            return plug == Connector.TRS ? Level.LINE : Level.MIC;
+        }
+        return Level.LINE;
+    }
+
+    /** No signal can be made: speaker level into a mic or line input (it would burn it). */
+    public static final float REFUSED = -1F;
+
+    /**
+     * The level change of a connection: 1 when matched; mic level into a line input is very quiet;
+     * line level into a mic preamp is hot (it clips unless you turn the gain down); line or mic
+     * level into a passive speaker is nearly inaudible; speaker level into anything else is
+     * refused. An unbalanced run (any Speakon-TRS adapter in the chain) loses a little level.
+     */
+    public static float transfer(Level from, Level to, boolean balanced) {
+        float g = 1F;
+        if (from != null && to != null && from != to) {
+            if (from == Level.SPEAKER) {
+                return REFUSED;
+            }
+            if (to == Level.SPEAKER) {
+                g = 0.02F;
+            } else if (from == Level.MIC) {
+                g = 0.05F;      // about -26 dB: mic into a line input
+            } else {
+                g = 4F;         // about +12 dB: line into a mic preamp, hot
+            }
+        }
+        return balanced ? g : g * 0.8F;
+    }
+
+    /**
+     * Whether a connector carries a balanced signal: XLR and TRS (tip hot, ring cold) and the
+     * multipin snake do; Speakon is a 2-wire speaker connection.
+     */
+    public static boolean balanced(Connector c) {
+        return c == Connector.XLR || c == Connector.TRS || c == Connector.MULTIPIN || c == Connector.COMBO;
+    }
+
+    /** Whether +48V phantom power passes a connector: only XLR (on pins 2 and 3), and the snake's XLR channels. */
+    public static boolean carriesPhantom(Connector c) {
+        return c == Connector.XLR || c == Connector.MULTIPIN;
+    }
+
+    /**
+     * Whether a socket has male pins: XLR and multipin outputs do (a mic, a stage box's snake
+     * socket), every input and every jack / Speakon socket is female.
+     */
+    public static boolean socketMale(String device, Port port) {
+        Connector c = connector(device, port);
+        return (c == Connector.XLR || c == Connector.MULTIPIN) && port.dir() == Dir.OUT;
+    }
+
     /** The connector of a socket on a device. */
     public static Connector connector(String device, Port port) {
         return switch (device) {

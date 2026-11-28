@@ -53,7 +53,26 @@ public final class SignalEngine<N> {
         Object id(N node);
     }
 
-    public record Edge<N>(N target, int fromPort, int toPort) {
+    /**
+     * A cable from one device to the next. {@code gain} is what the cable chain does to the level:
+     * 1 for a matched connection, less for mic level into a line input or an unbalanced run, more
+     * for line level into a mic preamp (see PortLayout.transfer).
+     */
+    public record Edge<N>(N target, int fromPort, int toPort, float gain) {
+        public Edge(N target, int fromPort, int toPort) {
+            this(target, fromPort, toPort, 1F);
+        }
+    }
+
+    private static short[] gain(short[] pcm, float g) {
+        if (g == 1F) {
+            return pcm;
+        }
+        short[] out = new short[pcm.length];
+        for (int i = 0; i < pcm.length; i++) {
+            out[i] = (short) Math.max(Short.MIN_VALUE, Math.min(Short.MAX_VALUE, Math.round(pcm[i] * g)));
+        }
+        return out;
     }
 
     /** Receives the frame that reaches each speaker. */
@@ -126,9 +145,11 @@ public final class SignalEngine<N> {
         if (depth > MAX_HOPS) {
             return;
         }
+        short[] in = pcm;
         for (Edge<N> e : g.outputs(from)) {
             N next = e.target();
             NodeKind kind = g.kind(next);
+            pcm = gain(in, e.gain());
             if (kind == NodeKind.OUTLET && visited.add(g.id(next))) {
                 beforeConsole(g, next, stream, pcm, sink, visited, depth + 1, g.multichannel(next) ? e.toPort() : chan, needsPhantom);
             } else if (kind == NodeKind.PROCESSOR && visited.add(g.id(next))) {
@@ -202,6 +223,9 @@ public final class SignalEngine<N> {
         N next = e.target();
         if (depth > MAX_HOPS || !visited.add(g.id(next))) {
             return;
+        }
+        if (e.gain() != 1F) {
+            frame = scale(frame, e.gain());
         }
         switch (g.kind(next)) {
             case OUTLET -> {
