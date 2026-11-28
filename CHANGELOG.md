@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.2 (2026-11-28)
 
 - **Line Labels look like real cable tags**: a small coloured strap round the cable with a flat
   tab, the text printed on both sides. It stays fixed on the cable (no more floating name tag that
