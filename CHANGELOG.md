@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Wall outlets are real wall boxes**: S1-S4 are four separate lines instead of one shared
+  point. One cable between two outlets carries all four, so S1 on one plate comes out at S1 on
+  the other. Builds that relied on S1 in, S2 out on the same plate need re-patching.
+
 ## 1.0.3 (2026-11-28)
 
 - **Cables lie tidy**: rope physics adds bending stiffness, so tight loops and knots can't form,

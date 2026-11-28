@@ -130,7 +130,7 @@ public final class SignalEngine<N> {
     public void route(Graph<N> g, N source, Object stream, short[] pcm, Sink<N> sink) {
         Set<Object> visited = new HashSet<>();
         visited.add(g.id(source));
-        beforeConsole(g, source, stream, pcm, sink, visited, 0, 0, g.condenser(source));
+        beforeConsole(g, source, stream, pcm, sink, visited, 0, 0, g.condenser(source), -1);
     }
 
     /** Routes a frame straight into a console strip (the console's own USB player). */
@@ -141,7 +141,7 @@ public final class SignalEngine<N> {
     }
 
     private void beforeConsole(Graph<N> g, N from, Object stream, short[] pcm, Sink<N> sink, Set<Object> visited, int depth, int chan,
-                               boolean needsPhantom) {
+                               boolean needsPhantom, int wall) {
         if (depth > MAX_HOPS) {
             return;
         }
@@ -149,9 +149,13 @@ public final class SignalEngine<N> {
         for (Edge<N> e : g.outputs(from)) {
             N next = e.target();
             NodeKind kind = g.kind(next);
+            if (wall >= 0 && !wallOutlet(g, next) && e.fromPort() != wall) {
+                continue; // a wall outlet socket only feeds the cables in the same socket number
+            }
             pcm = gain(in, e.gain());
             if (kind == NodeKind.OUTLET && visited.add(g.id(next))) {
-                beforeConsole(g, next, stream, pcm, sink, visited, depth + 1, g.multichannel(next) ? e.toPort() : chan, needsPhantom);
+                int w = !wallOutlet(g, next) ? -1 : wall >= 0 ? wall : e.toPort();
+                beforeConsole(g, next, stream, pcm, sink, visited, depth + 1, g.multichannel(next) ? e.toPort() : chan, needsPhantom, w);
             } else if (kind == NodeKind.PROCESSOR && visited.add(g.id(next))) {
                 float[] f = new float[pcm.length];
                 for (int i = 0; i < pcm.length; i++) {
@@ -161,7 +165,7 @@ public final class SignalEngine<N> {
                 if (f != null) {
                     // an active processor in between doesn't pass phantom power, so a condenser stays silent
                     if (!needsPhantom) {
-                        beforeConsole(g, next, stream, ConsoleDsp.toPcm(f), sink, visited, depth + 1, chan, false);
+                        beforeConsole(g, next, stream, ConsoleDsp.toPcm(f), sink, visited, depth + 1, chan, false, -1);
                     }
                 }
             } else if (kind == NodeKind.MIXER && needsPhantom && g.param(next, "phantom") < 0.5F) {
@@ -214,12 +218,12 @@ public final class SignalEngine<N> {
                 continue;
             }
             Set<Object> v = new HashSet<>(visited);
-            deliver(g, stream, e, bus[b], sink, v, 0);
+            deliver(g, stream, e, bus[b], sink, v, 0, -1);
         }
     }
 
     /** After the console: follow outlets to amplifiers and speakers. */
-    private void deliver(Graph<N> g, Object stream, Edge<N> e, float[] frame, Sink<N> sink, Set<Object> visited, int depth) {
+    private void deliver(Graph<N> g, Object stream, Edge<N> e, float[] frame, Sink<N> sink, Set<Object> visited, int depth, int wall) {
         N next = e.target();
         if (depth > MAX_HOPS || !visited.add(g.id(next))) {
             return;
@@ -229,15 +233,19 @@ public final class SignalEngine<N> {
         }
         switch (g.kind(next)) {
             case OUTLET -> {
+                boolean isWall = wallOutlet(g, next);
+                int ch = !isWall ? -1 : wall >= 0 ? wall : e.toPort();
                 for (Edge<N> out : g.outputs(next)) {
-                    deliver(g, stream, out, frame, sink, visited, depth + 1);
+                    if (!isWall || wallOutlet(g, out.target()) || out.fromPort() == ch) {
+                        deliver(g, stream, out, frame, sink, visited, depth + 1, ch);
+                    }
                 }
             }
             case PROCESSOR -> {
                 float[] f = processor(g, next, stream, frame);
                 if (f != null) {
                     for (Edge<N> out : g.outputs(next)) {
-                        deliver(g, stream, out, f, sink, new HashSet<>(visited), depth + 1);
+                        deliver(g, stream, out, f, sink, new HashSet<>(visited), depth + 1, -1);
                     }
                 }
             }
@@ -250,7 +258,7 @@ public final class SignalEngine<N> {
                 float[] amped = scale(frame, level);
                 for (Edge<N> out : g.outputs(next)) {
                     if ((out.fromPort() < 2 ? 0 : 1) == side) {
-                        deliver(g, stream, out, amped, sink, new HashSet<>(visited), depth + 1);
+                        deliver(g, stream, out, amped, sink, new HashSet<>(visited), depth + 1, -1);
                     }
                 }
             }
@@ -262,6 +270,14 @@ public final class SignalEngine<N> {
             default -> {
             }
         }
+    }
+
+    /**
+     * A wall outlet: socket S1-S4 are four separate lines. A cable between two wall outlets is the
+     * wiring behind the wall and carries all four, so S1 on one plate comes out at S1 on the other.
+     */
+    private static <N> boolean wallOutlet(Graph<N> g, N node) {
+        return g.kind(node) == NodeKind.OUTLET && !g.multichannel(node);
     }
 
     private record ProcKey(Object node, Object stream) {

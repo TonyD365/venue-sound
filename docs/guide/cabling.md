@@ -180,7 +180,7 @@ compressor: plug condenser mics into the console directly, or through stage boxe
 ## Patching tools
 
 - **Stage box (8/16 ch)**: plug mics into it on stage, run one snake to the console.
-- **Wall outlet**: four sockets, each in or out; chain outlets or split one signal.
+- **Wall outlet**: four separate lines S1-S4; a cable between two outlets carries all four, S1 to S1.
 - **DI box**: converts a line source for a mic input.
 - **Cable reel**: a long XLR cable.
 - **Adapters and extensions**: see [joining cables](#joining-cables-extensions-and-adapters).
