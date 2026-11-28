@@ -105,9 +105,9 @@ public final class SelfTest {
             mc.getSoundManager().play(captureSound);
         }
         if (stage == 4 && tick == 2 && captureSound != null) {
-            VenueSound.LOGGER.info("selftest: area capture captured={} sourceSilent={} speakerFrames={}",
+            VenueSound.LOGGER.info("selftest: area capture captured={} sourceSilent={} speakerFrames={} meterFrames={}",
                     AreaCapture.CAPTURED.get(), !mc.getSoundManager().isActive(captureSound) || AreaCapture.isCaptured(captureSound),
-                    AreaCapture.FRAMES_OUT.get());
+                    AreaCapture.FRAMES_OUT.get(), AreaCapture.METERED.get());
         }
         if (stage >= 2 && stage - 2 < VIEWS.size()) {
             View v = VIEWS.get(stage - 2);
