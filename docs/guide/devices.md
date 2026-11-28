@@ -51,4 +51,4 @@ Every speaker has INPUT, a power switch and a coverage knob (16–128 blocks) on
 ## Cabling
 
 Audio Cable, XLR Mic Cable, Speaker Cable, Multicore Snake, Stage Box (8/16 ch), Wall Outlet,
-DI Box, Cable Clip, Cable Reel: see [cabling](cabling.md).
+DI Box, Cable Clip, Cable Reel, extensions and adapters, Line Label: see [cabling](cabling.md).

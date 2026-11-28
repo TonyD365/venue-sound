@@ -101,6 +101,8 @@ The bundle moves as one thick cable with its own rope physics (drag it by the mi
 are ordinary cable that fans out to each plug. Every cable inside keeps its own signal path,
 phantom power and plugs, exactly as if it were separate. Bundling doesn't use up the snake item.
 
+<img src="../images/snake-bundle.jpg" alt="Three mic cables sleeved into one snake, fanning out at the stage" width="480">
+
 ## Wired condenser microphone
 
 A handheld mic on a cable. Drag the **female** end of an XLR cable, hold the mic in your main hand

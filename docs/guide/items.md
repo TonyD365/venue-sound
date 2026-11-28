@@ -68,7 +68,8 @@ How to read this page:
   [Stage Box 16 ch](#stage-box-16-ch) ·
   [DI Box](#di-box)
 - [Tools](#tools):
-  [Zone Selector](#zone-selector)
+  [Zone Selector](#zone-selector) ·
+  [Line Label](#line-label)
 
 ## Sources
 
@@ -95,8 +96,6 @@ B = Iron Bars, R = Redstone Dust, K = Black Concrete.
 |---|---|
 | Right-click | Next channel (1-16, then back to 1). The channel shows above the hotbar |
 | Sneak + right-click | Mute / unmute. The tooltip shows Live or Muted |
-
-<img src="../images/outlets-linked.jpg" alt="Two wall outlets linked by one cable" width="480">
 
 **Hookups**: set it to the channel of a [Wireless Receiver](#wireless-receiver); the receiver is
 cabled to the console.
@@ -1169,15 +1168,16 @@ through the wall block behind it (the block drops in survival), so each socket S
 **rear** socket (S1 rear ... S4 rear) on the back of the plate, on the same line. Run the link
 between two outlets behind the wall, from rear socket to rear socket.
 
+Placed on a floor or ceiling, it faces you.
+
 <img src="../images/outlets-rear.jpg" alt="The link cable behind the wall" width="480">
- Placed on a
-floor or ceiling, it faces you.
 
 **Sockets** (on the plate):
 
 | Socket | Direction | Face |
 |---|---|---|
 | S1, S2, S3, S4 | IN or OUT (each socket takes either) | Front (the plate) |
+| S1 rear ... S4 rear | IN or OUT, same line as the front socket | Back (only when placed on a wall) |
 
 Up to 8 cables can leave one outlet.
 
@@ -1185,9 +1185,11 @@ Up to 8 cables can leave one outlet.
 That cable is the wiring behind the wall and carries all four lines: S1 on one plate comes out at
 S1 on the other, S2 at S2, and so on.
 
+<img src="../images/outlets-linked.jpg" alt="Two wall outlets linked by one cable" width="480">
+
 **Hookups**: mic 1 → stage outlet S1, mic 2 → stage outlet S2; one cable links the stage outlet to
-the control-room outlet; control-room S1 → console IN 1, S2 → console IN 2. Two cables in the same
-socket share that line (a splitter). Speaker cable may pass through outlets.
+the control-room outlet; control-room S1 → console IN 1, S2 → console IN 2. Each line keeps its own signal;
+S1 never mixes with S2. Speaker cable may pass through outlets.
 
 ### Stage Box 8 ch
 
@@ -1289,3 +1291,19 @@ G = Glowstone Dust, I = Iron Ingot.
 | Right-click a block | First corner. Right-click a second block: second corner (at most 48 blocks per side). A further click starts a new selection |
 | Right-click a Video Capture block | Gives it the selected zone |
 | Sneak + right-click the air | Clears the selection |
+
+### Line Label
+
+<img src="../images/items/line_label-icon.png" alt="Line Label icon" width="64"> <img src="../images/line-label.jpg" alt="A cable labelled VOX 1" width="480">
+
+A strip of tape for cables, like the labels on a real XLR run, so you can tell which line is which.
+
+**Recipe** (4 labels, shapeless): Paper + String.
+
+| Action | Does |
+|---|---|
+| Right-click any point of a cable | Opens a text box: type the label (up to 32 characters) and press Enter. One item makes one label |
+| Sneak + right-click a label twice | Takes it off; outside creative it drops as an item |
+
+A cable can carry any number of labels. Coiling the cable up gives its labels back. Labels are
+saved with the world and every player sees them. See [Line Labels](cabling.md#line-labels).

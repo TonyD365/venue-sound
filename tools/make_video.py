@@ -29,18 +29,22 @@ CJK = next((str(p) for p in Path("/System/Library/AssetsV2").glob("*/*/AssetData
 
 # (from s, to s, English, Chinese): follows the shots in FilmMode (frame = tick - 2)
 SUBS = [
-    (5.0, 10.0, "Wireless mics on 16 channels, into a receiver", "16 通道无线话筒，信号进入接收器"),
-    (10.0, 16.0, "Real cables with real plugs: XLR, TRS, Speakon", "真实的线缆和插头：XLR、TRS、Speakon"),
-    (16.0, 25.0, "Faders like a real desk: 0 dB three quarters up", "推子和真调音台一样：0 dB 在四分之三处"),
-    (25.0, 30.0, "Sockets on the rear like a real desk, +48V phantom power", "插孔在背面，像真调音台；还有 +48V 幻象电源"),
-    (30.0, 36.0, "Amplifiers, EQ, compressors, effects, crossovers", "功放、均衡器、压缩器、效果器、分频器"),
-    (36.0, 42.0, "A wired condenser mic in your hand, on +48V", "手持有线电容话筒，由 +48V 供电"),
-    (42.0, 47.0, "Extension cables and adapters join any two plugs", "延长线和转接头，什么插头都能接"),
-    (47.0, 52.0, "Floor wedges, in-ear monitors and a crew intercom", "地板返听、入耳监听、工作人员内通"),
-    (52.0, 58.0, "Run the console from a tablet over OSC", "用平板通过 OSC 遥控调音台"),
+    (5.0, 11.0, "A WATERFrAMES screen plays a video on stage", "舞台上的 WATERFrAMES 屏幕正在播放视频"),
+    (11.0, 16.0, "A Video Capture zone sends its sound through the console to the PA", "视频采集区把它的声音经调音台送进音箱"),
+    (16.0, 21.0, "Wireless mics on 16 channels, into a receiver", "16 通道无线话筒，信号进入接收器"),
+    (21.0, 27.0, "Real cables with real plugs, lying tidy", "真实的线缆和插头，整齐地铺在地上"),
+    (27.0, 36.0, "Faders like a real desk: 0 dB three quarters up", "推子和真调音台一样：0 dB 在四分之三处"),
+    (36.0, 41.0, "Sockets on the rear like a real desk, +48V phantom power", "插孔在背面，像真调音台；还有 +48V 幻象电源"),
+    (41.0, 47.0, "Amplifiers, EQ, compressors, effects, crossovers", "功放、均衡器、压缩器、效果器、分频器"),
+    (47.0, 53.0, "A wired condenser mic in your hand, on +48V", "手持有线电容话筒，由 +48V 供电"),
+    (53.0, 58.0, "Extension cables and adapters join any two plugs", "延长线和转接头，什么插头都能接"),
+    (58.0, 63.0, "Floor wedges, in-ear monitors and a crew intercom", "地板返听、入耳监听、工作人员内通"),
+    (63.0, 69.0, "Run the console from a tablet over OSC", "用平板通过 OSC 遥控调音台"),
+    (69.0, 74.0, "Sleeve cables into a multicore snake with breakout tails", "把多根线套成带分线的多芯蛇缆"),
+    (74.0, 78.0, "Line labels on every cable", "每根线都能贴标签"),
 ]
 TITLE = (0.3, 4.8)
-END = 58.0
+END = 78.0
 
 
 def font(path: str, size: int, index: int = 0) -> ImageFont.FreeTypeFont:
@@ -108,15 +112,15 @@ def main() -> None:
                         "-c:v", "libx264", "-preset", "slow", "-crf", "29", "-tune", "film", "-pix_fmt", "yuv420p", "-r", "30",
                         "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", str(mp4)], check=True)
         # poster frame for the site
-        Image.open(tmp / f"g{int(min(total - 1, 20) * FPS):05d}.jpg").save(out_dir / "venuesound-demo-poster.jpg", quality=86)
-        # README GIF: the console close-up (16-25 s), small and looping
+        Image.open(tmp / f"g{int(min(total - 1, 8) * FPS):05d}.jpg").save(out_dir / "venuesound-demo-poster.jpg", quality=86)
+        # README GIF: the WATERFrAMES screen and its capture (5.5-12.5 s), small and looping
         gif = ROOT / "docs" / "images" / "demo.gif"
         palette = tmp / "palette.png"
         clip = ["-ss", "16.2", "-t", "7", "-framerate", str(FPS), "-i", str(tmp / "g%05d.jpg")]
         vf = "fps=10,scale=560:-1:flags=lanczos"
-        subprocess.run(["ffmpeg", "-y", "-v", "error", "-framerate", str(FPS), "-start_number", str(int(16.2 * FPS)),
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-framerate", str(FPS), "-start_number", str(int(5.5 * FPS)),
                         "-i", str(tmp / "g%05d.jpg"), "-t", "7", "-vf", vf + ",palettegen=max_colors=96:stats_mode=diff", str(palette)], check=True)
-        subprocess.run(["ffmpeg", "-y", "-v", "error", "-framerate", str(FPS), "-start_number", str(int(16.2 * FPS)),
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-framerate", str(FPS), "-start_number", str(int(5.5 * FPS)),
                         "-i", str(tmp / "g%05d.jpg"), "-i", str(palette), "-t", "7",
                         "-lavfi", vf + " [x]; [x][1:v] paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle", str(gif)], check=True)
         del clip
