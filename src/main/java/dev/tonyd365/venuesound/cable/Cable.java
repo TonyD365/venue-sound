@@ -121,7 +121,9 @@ public final class Cable {
     public int[] members;
 
     /** A Line Label clipped onto the cable at node {@code node}. */
-    public record Label(int node, String text) {
+    public record Label(int node, String text, int color) {
+        /** The default tag colour: light blue, like a hook-and-loop cable tag. */
+        public static final int BLUE = 0x5AA9E6;
     }
 
     /** Line Labels on this cable, any number, anywhere along it. */
@@ -489,6 +491,7 @@ public final class Cable {
                 CompoundTag c = new CompoundTag();
                 c.putInt("N", lb.node());
                 c.putString("T", lb.text());
+                c.putInt("C", lb.color());
                 l.add(c);
             }
             t.put("Labels", l);
@@ -529,7 +532,8 @@ public final class Cable {
         ListTag l = t.getList("Labels", Tag.TAG_COMPOUND);
         for (int i = 0; i < l.size(); i++) {
             CompoundTag lt = l.getCompound(i);
-            c.labels.add(new Label(Math.max(0, Math.min(c.last(), lt.getInt("N"))), lt.getString("T")));
+            c.labels.add(new Label(Math.max(0, Math.min(c.last(), lt.getInt("N"))), lt.getString("T"),
+                    lt.contains("C") ? lt.getInt("C") : Label.BLUE));
         }
         return c;
     }

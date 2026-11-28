@@ -346,7 +346,7 @@ public final class CableManager extends SavedData {
     }
 
     /** Clips the Line Label in the main hand onto a cable (one item per label). */
-    public void addLabel(ServerPlayer player, int id, int node, String text) {
+    public void addLabel(ServerPlayer player, int id, int node, String text, int color) {
         Cable c = cables.get(id);
         ItemStack stack = player.getMainHandItem();
         if (c == null || !(stack.getItem() instanceof dev.tonyd365.venuesound.item.LineLabelItem)
@@ -360,7 +360,7 @@ public final class CableManager extends SavedData {
         if (t.length() > 32) {
             t = t.substring(0, 32);
         }
-        c.labels.add(new Cable.Label(Math.max(0, Math.min(c.last(), node)), t));
+        c.labels.add(new Cable.Label(Math.max(0, Math.min(c.last(), node)), t, color & 0xFFFFFF));
         if (!player.getAbilities().instabuild) {
             stack.shrink(1);
         }
