@@ -106,6 +106,7 @@ public final class Registration {
     public static BlockEntityType<SpeakerBlockEntity> SPEAKER_BE;
 
     public static void register() {
+        dev.tonyd365.venuesound.cable.AdventureCables.register();
         block("receiver", RECEIVER);
         block("stand_mic", STAND_MIC);
         block("media_deck", MEDIA_DECK);

@@ -29,6 +29,8 @@ public final class CablePackets {
     public static final ResourceLocation LABEL = VenueSound.id("cable_label");
     /** C2S: take label I off cable ID. */
     public static final ResourceLocation UNLABEL = VenueSound.id("cable_unlabel");
+    /** C2S: adventure mode, cable item used on a block face: lay a new cable (vanilla blocks item use there). */
+    public static final ResourceLocation CREATE = VenueSound.id("cable_create");
     /** S2C: one cable's whole state. */
     public static final ResourceLocation STATE = VenueSound.id("cable_state");
     /** S2C: a cable is gone (or out of sight). */
@@ -42,6 +44,7 @@ public final class CablePackets {
         Net.toServer(PLACE);
         Net.toServer(ATTACH);
         Net.toServer(LABEL);
+        Net.toServer(CREATE);
         Net.toServer(UNLABEL);
         Net.toClient(STATE);
         Net.toClient(REMOVE);
@@ -51,35 +54,75 @@ public final class CablePackets {
         Net.receive(GRAB, (server, player, buf) -> {
             int id = buf.readVarInt(), node = buf.readVarInt();
             boolean sneak = buf.readBoolean();
-            server.execute(() -> manager(player).grab(player, id, node, sneak));
+            server.execute(() -> {
+                if (!dev.tonyd365.venuesound.cable.AdventureCables.denied(player)) {
+                    manager(player).grab(player, id, node, sneak);
+                }
+            });
         });
         Net.receive(PLACE, (server, player, buf) -> {
             int kind = buf.readByte();
             if (kind == 2) {
                 int id = buf.readVarInt(), end = buf.readByte();
-                server.execute(() -> manager(player).placeOnHead(player, id, end));
+                server.execute(() -> {
+                if (!dev.tonyd365.venuesound.cable.AdventureCables.denied(player)) {
+                    manager(player).placeOnHead(player, id, end);
+                }
+            });
             } else if (kind == 1) {
                 var pos = buf.readBlockPos();
                 Direction face = buf.readEnum(Direction.class);
                 Vec3 hit = new Vec3(buf.readDouble(), buf.readDouble(), buf.readDouble());
-                server.execute(() -> manager(player).placeOnBlock(player, pos, face, hit));
+                server.execute(() -> {
+                if (!dev.tonyd365.venuesound.cable.AdventureCables.denied(player)) {
+                    manager(player).placeOnBlock(player, pos, face, hit);
+                }
+            });
             } else {
-                server.execute(() -> manager(player).placeOnBlock(player, null, Direction.UP, player.position()));
+                server.execute(() -> {
+                if (!dev.tonyd365.venuesound.cable.AdventureCables.denied(player)) {
+                    manager(player).placeOnBlock(player, null, Direction.UP, player.position());
+                }
+            });
             }
         });
         Net.receive(LABEL, (server, player, buf) -> {
             int id = buf.readVarInt(), node = buf.readVarInt();
             String text = buf.readUtf(64);
             int color = buf.readInt();
-            server.execute(() -> manager(player).addLabel(player, id, node, text, color));
+            server.execute(() -> {
+                if (!dev.tonyd365.venuesound.cable.AdventureCables.denied(player)) {
+                    manager(player).addLabel(player, id, node, text, color);
+                }
+            });
         });
         Net.receive(UNLABEL, (server, player, buf) -> {
             int id = buf.readVarInt(), index = buf.readVarInt();
-            server.execute(() -> manager(player).removeLabel(player, id, index));
+            server.execute(() -> {
+                if (!dev.tonyd365.venuesound.cable.AdventureCables.denied(player)) {
+                    manager(player).removeLabel(player, id, index);
+                }
+            });
+        });
+        Net.receive(CREATE, (server, player, buf) -> {
+            var pos = buf.readBlockPos();
+            Direction face = buf.readEnum(Direction.class);
+            Vec3 hit = new Vec3(buf.readDouble(), buf.readDouble(), buf.readDouble());
+            server.execute(() -> {
+                ItemStack stack = player.getItemInHand(InteractionHand.MAIN_HAND);
+                if (!dev.tonyd365.venuesound.cable.AdventureCables.adventure(player) || dev.tonyd365.venuesound.cable.AdventureCables.denied(player)
+                        || !(stack.getItem() instanceof AudioCableItem item) || player.position().distanceTo(hit) > 8) {
+                    return;
+                }
+                manager(player).create(player, stack, item.cableType(), pos, face, hit);
+            });
         });
         Net.receive(ATTACH, (server, player, buf) -> {
             int id = buf.readVarInt(), end = buf.readByte();
             server.execute(() -> {
+                if (dev.tonyd365.venuesound.cable.AdventureCables.denied(player)) {
+                    return;
+                }
                 ItemStack stack = player.getItemInHand(InteractionHand.MAIN_HAND);
                 if (stack.getItem() instanceof AudioCableItem item) {
                     manager(player).attach(player, stack, item.cableType(), id, end);
