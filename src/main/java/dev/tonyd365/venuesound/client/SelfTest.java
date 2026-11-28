@@ -56,7 +56,9 @@ public final class SelfTest {
             new View(22.0, 6.5, 11.0, 180, 20, "selftest-pro-right.png"),
             new View(21.5, 5.4, 1.6, 0, 32, "selftest-pro-back.png"),
             new View(21.5, 5.2, 6.6, 180, 28, "selftest-pro-front.png"),
-            new View(5.5, 9.5, 15.5, 180, 50, "selftest-vs24.png"));
+            new View(5.5, 9.5, 15.5, 180, 50, "selftest-vs24.png"),
+            new View(32.5, 7.0, 28.0, 160, 38, "selftest-cables.png"),
+            new View(31.2, 5.3, 22.6, 200, 40, "selftest-cable-heads.png"));
 
     private SelfTest() {
     }
@@ -162,6 +164,46 @@ public final class SelfTest {
         for (int i = 0; i < pro.length; i++) {
             place(level, pro[i], new BlockPos(1 + i * 2, y, 4), Direction.SOUTH);
         }
+        cables(level, y);
         VenueSound.LOGGER.info("selftest: devices placed");
+    }
+
+    /** Physical cables: a stand mic through an XLR cable and an extension into a console, a wired mic, adapters. */
+    private static void cables(ServerLevel level, int y) {
+        ServerPlayer sp = level.getServer().getPlayerList().getPlayers().get(0);
+        var mgr = dev.tonyd365.venuesound.cable.CableManager.get(level);
+        BlockPos mic = new BlockPos(30, y, 20);
+        BlockPos desk = new BlockPos(34, y, 23);
+        place(level, Registration.STAND_MIC, mic, Direction.SOUTH);
+        place(level, Registration.MIXER, desk, Direction.SOUTH);
+        var xlr = dev.tonyd365.venuesound.block.CableType.XLR;
+        var a = mgr.create(sp, new ItemStack(Registration.XLR_CABLE), xlr, mic, Direction.SOUTH, net.minecraft.world.phys.Vec3.atCenterOf(mic));
+        var b = mgr.create(sp, new ItemStack(Registration.XLR_CABLE), dev.tonyd365.venuesound.block.CableType.XLR_EXTENSION, mic.south(3).below(),
+                Direction.UP, new net.minecraft.world.phys.Vec3(30.5, y, 23.5));
+        boolean joined = a != null && b != null && mgr.testJoin(a, 1, b, 0);
+        boolean plugged = b != null && mgr.testPlug(sp, b, 1, desk, dev.tonyd365.venuesound.block.PortLayout.Dir.IN, 0);
+        mgr.relinkNow();
+        boolean link = level.getBlockEntity(mic) instanceof AudioNodeBlockEntity m && m.hasLink(desk, 0);
+        VenueSound.LOGGER.info("selftest: cable chain mic -> extension -> console IN 1: joined={} plugged={} link={}", joined, plugged, link);
+        // wired condenser mic on the player, into IN 2
+        sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Registration.WIRED_MIC));
+        var c = mgr.create(sp, new ItemStack(Registration.XLR_CABLE), xlr, desk.south(2).below(), Direction.UP, new net.minecraft.world.phys.Vec3(34.5, y, 26.5));
+        if (c != null) {
+            mgr.testMic(sp, c, 0);
+            mgr.testPlug(sp, c, 1, desk, dev.tonyd365.venuesound.block.PortLayout.Dir.IN, 1);
+        }
+        mgr.relinkNow();
+        var wired = dev.tonyd365.venuesound.audio.SoundRouter.get().wiredMics(level.dimension());
+        VenueSound.LOGGER.info("selftest: wired mic links={} phantom={}", wired.size(), wired.isEmpty() ? "-" : wired.get(0).phantom());
+        // loose heads to look at: TRS cable, adapters
+        mgr.create(sp, new ItemStack(Registration.AUDIO_CABLE), dev.tonyd365.venuesound.block.CableType.AUDIO, new BlockPos(29, y - 1, 23), Direction.UP,
+                new net.minecraft.world.phys.Vec3(29.5, y, 23.2));
+        mgr.create(sp, new ItemStack(Registration.AUDIO_CABLE), dev.tonyd365.venuesound.block.CableType.ADAPTER_XLR_TRS, new BlockPos(31, y - 1, 22), Direction.UP,
+                new net.minecraft.world.phys.Vec3(31.3, y, 22.3));
+        mgr.create(sp, new ItemStack(Registration.AUDIO_CABLE), dev.tonyd365.venuesound.block.CableType.SPEAKER, new BlockPos(32, y - 1, 21), Direction.UP,
+                new net.minecraft.world.phys.Vec3(32.3, y, 21.5));
+        mgr.releaseHeld(sp);
+        // the mic cable would pull the camera player around: unplug it again for the screenshots
+        sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
     }
 }

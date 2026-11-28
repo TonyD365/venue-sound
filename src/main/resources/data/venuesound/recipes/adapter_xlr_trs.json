@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "IXT"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_nugget"
+    },
+    "X": {
+      "item": "minecraft:redstone"
+    },
+    "T": {
+      "item": "minecraft:black_dye"
+    }
+  },
+  "result": {
+    "item": "venuesound:adapter_xlr_trs",
+    "count": 2
+  }
+}

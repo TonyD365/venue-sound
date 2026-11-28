@@ -32,6 +32,26 @@ The first public version.
   multipin) and each cable its plug; a cable only goes into a socket that takes it. Condenser
   mics (gooseneck, choir) need the console's **+48V** phantom power. Point at a socket to read
   its connector.
+- **Physical cables**: every cable is a rope of fixed length simulated on the server (Verlet,
+  segment constraints) and drawn smoothly for everyone. Slack cable lies still and only the part
+  near a pull moves; taut cable drags along, loose far end included; a taut cable plugged in at
+  the far end holds you back (only a hard yank pulls the plug). Each end is a real connector head
+  (XLR barrel and boot with pins or sockets, TRS jack, Speakon, multipin) with a status band:
+  green plugged in, amber laid down, red loose. Lay a cable on any socket or block face, drag it
+  by a head or from anywhere along it with any item or an empty hand, hang it on faces like a
+  clip, sneak + right-click to coil it up. Survival: one item makes one cable and comes back when
+  you coil it up; creative: unlimited.
+- **Joining, extensions and adapters**: a male end plugs into a female end of the same connector.
+  New TRS and XLR extension cables, XLR↔TRS adapters, XLR male-male and female-female
+  turnarounds, Speakon↔TRS adapters and a Speakon coupler; signal and phantom power follow the
+  whole chain (phantom over XLR only).
+- **Real signal levels**: sources send mic, line or speaker level and inputs expect one (a
+  console combo input is a mic preamp with an XLR plug, a line input with a jack). Mic into line
+  is very quiet, line into a mic preamp is hot, speaker level into a mic or line input is refused,
+  an unbalanced Speakon-TRS run loses a little, and +48V only travels over XLR.
+- **Wired condenser microphone**: plug an XLR cable's female end into it; carried mics are seen in
+  the player's hand by everyone, cable and all, and capture their voice into the console input the
+  cable reaches, with +48V phantom power.
 - **OSC remote control**: run the console from TouchOSC, Open Stage Control or any OSC software
   (UDP 9000 on your own computer, X32-style addresses too), with feedback to the app.
 - **VenueSound Remote** (`venuesound-remote.jar`): run it next to the game and an iPad or any

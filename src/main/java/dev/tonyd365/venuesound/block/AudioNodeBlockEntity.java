@@ -29,9 +29,13 @@ import java.util.List;
 public abstract class AudioNodeBlockEntity extends BlockEntity {
 
     /** A cable this device sends out: to which device, from which of our sockets, into which of theirs. */
-    public record Link(BlockPos target, int fromPort, int toPort, List<BlockPos> via, CableType cable) {
+    public record Link(BlockPos target, int fromPort, int toPort, List<BlockPos> via, CableType cable, boolean physical, float gain) {
         public Link(BlockPos target, int fromPort, int toPort) {
-            this(target, fromPort, toPort, List.of(), CableType.AUDIO);
+            this(target, fromPort, toPort, List.of(), CableType.AUDIO, false, 1F);
+        }
+
+        public Link(BlockPos target, int fromPort, int toPort, List<BlockPos> via, CableType cable) {
+            this(target, fromPort, toPort, via, cable, false, 1F);
         }
     }
 
@@ -123,6 +127,26 @@ public abstract class AudioNodeBlockEntity extends BlockEntity {
         }
     }
 
+    /** Adds the signal link of a physical cable (drawn by the cable itself, not by this device). */
+    public boolean addPhysicalLink(BlockPos target, int fromPort, int toPort, CableType cable, float gain) {
+        if (!hasLink(target, toPort) && !portInUse(fromPort) && canAddOutput()) {
+            links.add(new Link(target.immutable(), fromPort, toPort, List.of(), cable, true, gain));
+            changed();
+            return true;
+        }
+        return false;
+    }
+
+    /** Removes the physical cable's link from {@code fromPort} into {@code target}/{@code toPort}, if present. */
+    public void removePhysicalLink(BlockPos target, int fromPort, int toPort) {
+        for (Link l : links) {
+            if (l.physical() && l.fromPort() == fromPort && l.target().equals(target) && l.toPort() == toPort) {
+                unplugPort(fromPort);
+                return;
+            }
+        }
+    }
+
     /** Unplugs every cable this device sends out; frees the matching mixer inputs. */
     public void clearOutputs() {
         if (level != null) {
@@ -163,7 +187,7 @@ public abstract class AudioNodeBlockEntity extends BlockEntity {
         if (level instanceof ServerLevel serverLevel && !isRemoved()) {
             List<RouterState.Out> outs = new ArrayList<>(links.size());
             for (Link l : links) {
-                outs.add(new RouterState.Out(new DimPos(serverLevel.dimension(), l.target()), l.fromPort(), l.toPort()));
+                outs.add(new RouterState.Out(new DimPos(serverLevel.dimension(), l.target()), l.fromPort(), l.toPort(), l.gain()));
             }
             SoundRouter.get().put(serverLevel, snapshot(serverLevel, List.copyOf(outs)));
         }
@@ -216,6 +240,10 @@ public abstract class AudioNodeBlockEntity extends BlockEntity {
             if (l.cable() != CableType.AUDIO) {
                 c.putString("Cable", l.cable().id);
             }
+            if (l.physical()) {
+                c.putBoolean("Physical", true);
+                c.putFloat("Gain", l.gain());
+            }
             list.add(c);
         }
         tag.put("Links", list);
@@ -230,7 +258,8 @@ public abstract class AudioNodeBlockEntity extends BlockEntity {
                 via.add(BlockPos.of(v));
             }
             links.add(new Link(BlockPos.of(Nbt.getLong(c, "Pos")), Nbt.getInt(c, "From"), Nbt.getInt(c, "To"), List.copyOf(via),
-                    CableType.byId(Nbt.getString(c, "Cable"))));
+                    CableType.byId(Nbt.getString(c, "Cable")), c.getBoolean("Physical"),
+                    c.contains("Gain") ? c.getFloat("Gain") : 1F));
         }
         // worlds from 0.2.0 stored plain positions
         for (long pos : Nbt.longs(tag, "Outputs")) {

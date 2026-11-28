@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "BXT"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:blue_dye"
+    },
+    "X": {
+      "item": "minecraft:redstone"
+    },
+    "T": {
+      "item": "minecraft:black_dye"
+    }
+  },
+  "result": {
+    "item": "venuesound:adapter_speakon_trs",
+    "count": 2
+  }
+}
