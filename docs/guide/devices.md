@@ -15,7 +15,7 @@ Sockets show blue (IN) or red (OUT) rings with labels.
 | Wireless Receiver | Picks up mics on its channel within 128 blocks. Click the display or -/+ | OUT (back) |
 | Stand / Gooseneck / Choir Mic | Pick up players near them (choir mic: a wider area) | OUT |
 | Media Deck | Prev / play / stop / next / loop on the front, display shows the track | OUT (back) |
-| Video Capture + Zone Selector | Select an area with WATERFrAMES screens, then click the capture device | OUT |
+| Video Capture + Zone Selector | Select an area (its sounds and WATERFrAMES screens play from the speakers), then click the capture device | OUT |
 
 ## Mixing
 

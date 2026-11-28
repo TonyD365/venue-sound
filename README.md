@@ -136,10 +136,9 @@ Guide: [Workbench](docs/guide/workbench.md).
 **Do other players need the mod?** Yes, on both client and server (they see the devices and
 cables), together with Simple Voice Chat.
 
-**Can screens from WATERFrAMES play through the speakers?** Their volume can: put them in a
-video capture zone and their sound follows the console's faders and mutes and is loud near the
-speakers. Their audio is played by each player's own computer outside Minecraft's sound engine,
-so it can't come from the speakers' direction.
+**Can screens from WATERFrAMES play through the speakers?** Yes: put them in a video capture
+zone cabled into the console. Their sound, and every other sound in the zone (jukeboxes, note
+blocks...), is muted at the source and played from the speakers through the console.
 
 **How do I remove a cable?** Hold any cable, sneak and right-click the socket at either end of
 it. Cables aren't used up, so there's nothing to get back.

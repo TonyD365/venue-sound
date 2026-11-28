@@ -19,11 +19,13 @@ Check the chain in order:
   end of it (its OUT or its IN). Clicking the cable itself or the device body does nothing.
 - "too far": each cable has its own reach per run (64–128 blocks, see [cabling](cabling.md#cable-types)); add clips, outlets or a stage box.
 
-## WATERFrAMES screens
+## WATERFrAMES screens and other sounds
 
-Put them in a video capture zone and cable the capture device to the console. Their volume then
-follows the console and the speakers' distance. Their sound can't come from the speakers'
-direction: WATERFrAMES plays video audio outside Minecraft's sound engine.
+Put them in a video capture zone and cable the capture device to the console: their sound is
+muted at the source and comes out of the speakers. If a WATERFrAMES screen still plays from
+itself, the installed WATERMeDIA can't be hooked (the log says "WATERMeDIA audio capture
+unavailable"); its volume then only follows the console. A screen moved into a zone after it
+started is captured when it next plays.
 
 ## Crashes
 

@@ -35,6 +35,7 @@ public final class SelfTest {
 
     private static int tick;
     private static int stage;
+    private static net.minecraft.client.resources.sounds.SoundInstance captureSound;
     /** Height of the ground the devices stand on; cameras are given relative to y = 4. */
     private static volatile int baseY = 4;
 
@@ -90,6 +91,17 @@ public final class SelfTest {
             tick = 0;
             mc.getSingleplayerServer().execute(() -> build(mc.getSingleplayerServer().overworld()));
             return;
+        }
+        if (stage == 3 && tick == 2 && mc.level != null) {
+            captureSound = new net.minecraft.client.resources.sounds.SimpleSoundInstance(
+                    net.minecraft.sounds.SoundEvents.NOTE_BLOCK_HARP.value(), net.minecraft.sounds.SoundSource.RECORDS, 1F, 1F,
+                    net.minecraft.util.RandomSource.create(), 17.5, baseY + 0.5, 7.5);
+            mc.getSoundManager().play(captureSound);
+        }
+        if (stage == 4 && tick == 2 && captureSound != null) {
+            VenueSound.LOGGER.info("selftest: area capture captured={} sourceSilent={} speakerFrames={}",
+                    AreaCapture.CAPTURED.get(), !mc.getSoundManager().isActive(captureSound) || AreaCapture.isCaptured(captureSound),
+                    AreaCapture.FRAMES_OUT.get());
         }
         if (stage >= 2 && stage - 2 < VIEWS.size()) {
             View v = VIEWS.get(stage - 2);
@@ -163,6 +175,14 @@ public final class SelfTest {
                 Registration.GOOSENECK_MIC, Registration.RACK_CABINET, Registration.TRUSS_POINT};
         for (int i = 0; i < pro.length; i++) {
             place(level, pro[i], new BlockPos(1 + i * 2, y, 4), Direction.SOUTH);
+        }
+        // area capture: the Video Capture block's zone around a note block, cabled into console IN 2
+        BlockPos cap = new BlockPos(17, y, 4);
+        level.setBlock(new BlockPos(17, y, 7), net.minecraft.world.level.block.Blocks.NOTE_BLOCK.defaultBlockState(), 3);
+        if (level.getBlockEntity(cap) instanceof dev.tonyd365.venuesound.block.VideoCaptureBlockEntity v
+                && level.getBlockEntity(console) instanceof MixerBlockEntity m && m.assignInput(cap, 1)) {
+            v.setZone(new BlockPos(16, y, 6), new BlockPos(18, y + 1, 8));
+            v.addLink(console, 0, 1, java.util.List.of(), dev.tonyd365.venuesound.block.CableType.XLR);
         }
         cables(level, y);
         VenueSound.LOGGER.info("selftest: devices placed");

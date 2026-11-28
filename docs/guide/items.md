@@ -327,9 +327,17 @@ I = Iron Ingot, R = Redstone Dust, J = Jukebox.
 
 <img src="../images/items/video_capture-icon.png" alt="Video Capture icon" width="64"> <img src="../images/items/video_capture.jpg" alt="Video Capture in the world" width="480">
 
-Brings the sound of WATERFrAMES screens into the console. Screens inside its capture zone follow
-the console's faders and mutes and are loud near the speakers. (Their sound is played by each
-player's own computer, so it cannot come from the speakers' direction.)
+Captures every sound in an area into the console. Once the device is cabled into a console
+input, any sound played inside its capture zone is muted where it starts and comes out of the
+venue's speakers instead, through that input strip: gain, EQ, processors, fader, mute, effects
+and the amplifier all apply, and you hear it from the speakers' direction, louder the closer you
+are. This covers jukeboxes, note blocks, mobs, other mods' sounds and video mods that play
+through Minecraft's sound engine. WATERFrAMES screens in the zone are captured too: their video
+sound is taken from WATERMeDIA's player and played from the speakers. (If the installed
+WATERMeDIA version can't be hooked, the screen's volume just follows the console, as before.)
+
+Capturing happens on each player's own computer, from what it already knows about the cables, so
+it adds no network traffic. VenueSound's own speaker sound is never captured again.
 
 **Recipe** (1 device):
 
@@ -1246,8 +1254,8 @@ I = Iron Ingot, R = Redstone Dust, C = Redstone Comparator.
 
 <img src="../images/items/zone_selector-icon.png" alt="Zone Selector icon" width="64"> <img src="../images/items/zone_selector.jpg" alt="Zone Selector in the world" width="480">
 
-Marks the capture zone of a [Video Capture](#video-capture) device: the area whose WATERFrAMES
-screens play through the console.
+Marks the capture zone of a [Video Capture](#video-capture) device: the area whose sounds,
+WATERFrAMES screens included, play through the console and the speakers.
 
 **Recipe** (1 selector):
 
