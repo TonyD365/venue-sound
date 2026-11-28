@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.1 (2026-11-28)
 
 - **Cables no longer trap you**: "taut" is now the straight-line distance to the plug against the
   cable's length, so loops and knots from walking round a plugged cable don't hold you back. At
