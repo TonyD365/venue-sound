@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.2 (2026-11-28)
+
+- **Line Labels look like real cable tags**: a small coloured strap round the cable with a flat
+  tab, the text printed on both sides. It stays fixed on the cable (no more floating name tag that
+  turns to the viewer). Pick the colour when you put it on.
+
 ## 1.1.1 (2026-11-28)
 
 - **Line Label**: a new item (paper + string). Right-click any point of a cable to clip on a

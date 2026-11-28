@@ -172,5 +172,6 @@
   "tooltip.venuesound.line_label": "Right-click any point of a cable to label it",
   "tooltip.venuesound.line_label2": "Sneak + right-click a label twice to take it off",
   "screen.venuesound.line_label": "Label text",
-  "message.venuesound.label_again": "Sneak + right-click again to take the label off"
+  "message.venuesound.label_again": "Sneak + right-click again to take the label off",
+  "screen.venuesound.label_colour": "Colour:"
 }

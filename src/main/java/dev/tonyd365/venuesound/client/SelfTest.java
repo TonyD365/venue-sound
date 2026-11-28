@@ -39,6 +39,8 @@ public final class SelfTest {
     private static net.minecraft.client.resources.sounds.SoundInstance captureSound;
     /** Height of the ground the devices stand on; cameras are given relative to y = 4. */
     private static volatile int baseY = 4;
+    /** Close-up camera for the Line Label shot: position, yaw, pitch (set when the labels are put on). */
+    private static volatile double[] labelCam;
 
     /** Camera views: x, y, z, yaw, pitch, screenshot name. */
     private record View(double x, double y, double z, float yaw, float pitch, String name) {
@@ -62,6 +64,7 @@ public final class SelfTest {
             new View(32.5, 7.0, 28.0, 160, 38, "selftest-cables.png"),
             new View(31.2, 5.3, 22.6, 200, 40, "selftest-cable-heads.png"),
             new View(43.5, 6.6, 26.5, 180, 25, "selftest-outlets.png"),
+            new View(0, 0, 0, 0, 0, "selftest-label-close.png"),
             new View(43.5, 6.4, 13.0, 0, 28, "selftest-outlets-rear.png"));
 
     private SelfTest() {
@@ -108,12 +111,17 @@ public final class SelfTest {
         }
         if (stage >= 2 && stage - 2 < VIEWS.size()) {
             View v = VIEWS.get(stage - 2);
+            if (v.name().contains("label-close") && labelCam != null) {
+                double[] c = labelCam;
+                v = new View(c[0], c[1] + 1.62 + 4 - baseY, c[2], (float) c[3], (float) c[4], v.name());
+            }
+            View view = v;
             ServerPlayer sp = mc.getSingleplayerServer().getPlayerList().getPlayers().get(0);
             if (tick == 1 || tick == 30) {
                 mc.getSingleplayerServer().execute(() -> {
                     sp.getAbilities().flying = true;
                     sp.onUpdateAbilities();
-                    sp.teleportTo(sp.serverLevel(), v.x(), v.y() - 4 + baseY - 1.62, v.z(), v.yaw(), v.pitch());
+                    sp.teleportTo(sp.serverLevel(), view.x(), view.y() - 4 + baseY - 1.62, view.z(), view.yaw(), view.pitch());
                 });
                 // views named "...hud..." keep the interface, to show the control readout
                 mc.options.hideGui = !v.name().contains("hud");
@@ -282,11 +290,20 @@ public final class SelfTest {
         sp.teleportTo(m1.getX() + 0.5, m1.getY(), m1.getZ() + 1.5);
         var lc = mgr.cableAt(m1);
         if (lc != null) {
-            mgr.addLabel(sp, lc.id, Math.min(lc.last(), 3), "VOX 1");
-            mgr.addLabel(sp, lc.id, Math.min(lc.last(), 8), "STAGE L");
-            mgr.addLabel(sp, lc.id, Math.min(lc.last(), 5), "TEMP");
+            mgr.addLabel(sp, lc.id, Math.min(lc.last(), 3), "Display screen", 0x5AA9E6);
+            mgr.addLabel(sp, lc.id, Math.min(lc.last(), 8), "STAGE L", 0xE8C547);
+            mgr.addLabel(sp, lc.id, Math.min(lc.last(), 5), "TEMP", 0xD8443A);
             int put = lc.labels.size();
             mgr.removeLabel(sp, lc.id, 2);
+            int k = Math.min(lc.last() - 1, 3);
+            net.minecraft.world.phys.Vec3 at = lc.nodes[k];
+            net.minecraft.world.phys.Vec3 d = lc.nodes[k + 1].subtract(lc.nodes[Math.max(0, k - 1)]);
+            net.minecraft.world.phys.Vec3 perp = new net.minecraft.world.phys.Vec3(-d.z, 0, d.x).normalize();
+            net.minecraft.world.phys.Vec3 cam = at.add(perp.scale(0.75)).add(0, 0.25, 0);
+            net.minecraft.world.phys.Vec3 look = at.add(0, 0.08, 0).subtract(cam);
+            float yaw = (float) Math.toDegrees(Math.atan2(-look.x, look.z));
+            float pitch = (float) Math.toDegrees(-Math.atan2(look.y, Math.hypot(look.x, look.z)));
+            labelCam = new double[] {cam.x, cam.y, cam.z, yaw, pitch};
             VenueSound.LOGGER.info("selftest: line labels put={} left={}", put, lc.labels.size());
         }
         sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
