@@ -274,12 +274,12 @@ public final class Inspector extends JPanel {
                     float v = device.get(c.param());
                     g.setColor(Color.BLACK);
                     g.fill(new RoundRectangle2D.Double(cx(u - 0.14), cy(MixerLayout.FADER_MAX + 0.4), 0.28 * ms(), (MixerLayout.FADER_MAX - MixerLayout.FADER_MIN + 0.8) * ms(), 3, 3));
-                    for (int k = 0; k <= 8; k++) {
-                        double t = MixerLayout.faderDepth(k / 8.0);
-                        g.setColor(k == 4 ? GOLD : new Color(0x6B7178));
+                    for (double db : MixerLayout.SCALE_DB) {
+                        double t = MixerLayout.faderDepth(MixerLayout.dbPos(db));
+                        g.setColor(db == 0 ? GOLD : new Color(0x6B7178));
                         g.draw(new Line2D.Double(cx(u - 0.8), cy(t), cx(u - 0.4), cy(t)));
                     }
-                    double fd = MixerLayout.faderDepth(v / 2.0);
+                    double fd = MixerLayout.faderDepth(MixerLayout.faderPos(v));
                     g.setColor(new Color(c.color()));
                     g.fill(new RoundRectangle2D.Double(cx(u - 0.62), cy(fd + 0.45), 1.24 * ms(), 0.9 * ms(), 4, 4));
                     g.setColor(Color.DARK_GRAY);

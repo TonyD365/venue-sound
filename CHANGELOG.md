@@ -32,6 +32,9 @@ The first public version.
   multipin) and each cable its plug; a cable only goes into a socket that takes it. Condenser
   mics (gooseneck, choir) need the console's **+48V** phantom power. Point at a socket to read
   its connector.
+- **Fader law like a real console**: 0 dB sits three quarters up the travel (gold mark), +6 dB
+  at the top, with -10, -30 and -60 dB marks below; OSC uses the same law (0.75 = 0 dB, as on
+  an X32).
 - **Physical cables**: every cable is a rope of fixed length simulated on the server (Verlet,
   segment constraints) and drawn smoothly for everyone. Slack cable lies still and only the part
   near a pull moves; taut cable drags along, loose far end included; a taut cable plugged in at

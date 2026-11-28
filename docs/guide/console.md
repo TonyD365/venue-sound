@@ -12,7 +12,7 @@
 | EFX | Send to the effects unit (echo) |
 | PAN | Between MAIN L and MAIN R |
 | MUTE / PFL | Mute the strip / PFL light |
-| Fader | Strip level; the gold mark is 0 dB |
+| Fader | Strip level; the gold mark, three quarters up as on a real console, is 0 dB (+6 dB at the top) |
 
 ## Master section
 

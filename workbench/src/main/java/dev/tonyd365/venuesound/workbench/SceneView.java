@@ -479,7 +479,7 @@ public final class SceneView extends JPanel {
                     switch (c.kind()) {
                         case KNOB -> panelBox(g, d, u - 0.6, u + 0.6, dd - 0.6, dd + 0.6, top, top + 1.0, c.color());
                         case FADER -> {
-                            double fd = MixerLayout.faderDepth(d.get(c.param()) / 2.0);
+                            double fd = MixerLayout.faderDepth(MixerLayout.faderPos(d.get(c.param())));
                             panelBox(g, d, u - 0.6, u + 0.6, fd - 0.45, fd + 0.45, top, top + 1.1, c.color());
                         }
                         case BUTTON -> panelBox(g, d, u - c.w() / 2, u + c.w() / 2, dd - c.d() / 2, dd + c.d() / 2, top, top + 0.45,

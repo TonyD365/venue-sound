@@ -48,7 +48,7 @@ OSC 只在你自己的电脑上运行，和 Theatrical 的 Art-Net 一样：服�
 
 | 地址 | 控件 | 0 → 1 |
 |---|---|---|
-| `/venuesound/ch/N/fader` | 通道推子 | 最低 → 最高（0.5 = 0 dB） |
+| `/venuesound/ch/N/fader` | 通道推子 | 最低 → 最高（0.75 = 0 dB，顶端 +6 dB，同 X32 推子曲线） |
 | `/venuesound/ch/N/gain` | 增益 | 最小 → 最大 |
 | `/venuesound/ch/N/hi`、`/mid`、`/lo` | 均衡 | -12 dB → +12 dB（0.5 = 平直） |
 | `/venuesound/ch/N/aux1`、`/aux2`、`/efx` | 辅助 / 效果发送 | 关 → 最大 |
@@ -80,6 +80,6 @@ def osc(addr, v):
     pad = lambda b: b + b"\0" * (4 - len(b) % 4)
     return pad(addr.encode()) + pad(b",f") + struct.pack(">f", v)
 s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-s.sendto(osc("/venuesound/ch/1/fader", 0.5), ("127.0.0.1", 9000))   # 第 1 路推到 0 dB
+s.sendto(osc("/venuesound/ch/1/fader", 0.75), ("127.0.0.1", 9000))   # 第 1 路推到 0 dB
 s.sendto(osc("/ch/02/mix/on", 0), ("127.0.0.1", 9000))              # 第 2 路静音
 ```

@@ -56,7 +56,7 @@ and 10 is the stereo input 11/12; on the VS-24, 1-16 mono, 17 USB, 18-20 stereo.
 
 | Address | Control | 0 → 1 |
 |---|---|---|
-| `/venuesound/ch/N/fader` | Channel fader | bottom → top (0.5 = 0 dB) |
+| `/venuesound/ch/N/fader` | Channel fader | bottom → top (0.75 = 0 dB, +6 dB at the top, the X32 fader law) |
 | `/venuesound/ch/N/gain` | GAIN | min → max |
 | `/venuesound/ch/N/hi`, `/mid`, `/lo` | EQ | -12 dB → +12 dB (0.5 = flat) |
 | `/venuesound/ch/N/aux1`, `/aux2`, `/efx` | Sends | off → full |
@@ -89,6 +89,6 @@ def osc(addr, v):
     pad = lambda b: b + b"\0" * (4 - len(b) % 4)
     return pad(addr.encode()) + pad(b",f") + struct.pack(">f", v)
 s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-s.sendto(osc("/venuesound/ch/1/fader", 0.5), ("127.0.0.1", 9000))   # channel 1 to 0 dB
+s.sendto(osc("/venuesound/ch/1/fader", 0.75), ("127.0.0.1", 9000))   # channel 1 to 0 dB
 s.sendto(osc("/ch/02/mix/on", 0), ("127.0.0.1", 9000))              # mute channel 2
 ```

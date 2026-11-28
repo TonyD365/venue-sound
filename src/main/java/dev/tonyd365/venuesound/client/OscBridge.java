@@ -162,7 +162,7 @@ public final class OscBridge {
     private static float toValue(MixerLayout.Control c, Conv conv, float osc) {
         float v = Math.max(0F, Math.min(1F, osc));
         return switch (conv) {
-            case FADER -> v * 2F;
+            case FADER -> (float) Math.min(2.0, MixerLayout.faderGain(v)); // X32 law: 0.75 = 0 dB
             case KNOB -> (float) (c.min() + v * (c.max() - c.min()));
             case TOGGLE -> v >= 0.5F ? 1F : 0F;
             case INVERTED_TOGGLE -> v >= 0.5F ? 0F : 1F;
@@ -172,7 +172,7 @@ public final class OscBridge {
     /** The setting's value as OSC 0-1. */
     private static float toOsc(MixerLayout.Control c, Conv conv, float value) {
         return switch (conv) {
-            case FADER -> value / 2F;
+            case FADER -> (float) MixerLayout.faderPos(value);
             case KNOB -> (float) ((value - c.min()) / (c.max() - c.min()));
             case TOGGLE -> value >= 0.5F ? 1F : 0F;
             case INVERTED_TOGGLE -> value >= 0.5F ? 0F : 1F;

@@ -43,11 +43,11 @@ public class MixerRenderer extends CableRenderer<MixerBlockEntity> {
                 case FADER -> {
                     float v = m.get(c.param());
                     d.box(u - 0.14, u + 0.14, MixerLayout.FADER_MIN - 0.4, MixerLayout.FADER_MAX + 0.4, top, top + 0.02, 0x050506, light);
-                    for (int k = 0; k <= 8; k++) {
-                        double tick = MixerLayout.faderDepth(k / 8.0);
-                        d.box(u - 0.75, u - 0.42, tick - 0.04, tick + 0.04, top, top + 0.02, k == 4 ? 0xE8B84A : 0x6B7178, light);
+                    for (double db : MixerLayout.SCALE_DB) {
+                        double tick = MixerLayout.faderDepth(MixerLayout.dbPos(db));
+                        d.box(u - 0.75, u - 0.42, tick - 0.04, tick + 0.04, top, top + 0.02, db == 0 ? 0xE8B84A : 0x6B7178, light);
                     }
-                    double fd = MixerLayout.faderDepth(v / 2.0);
+                    double fd = MixerLayout.faderDepth(MixerLayout.faderPos(v));
                     d.box(u - 0.62, u + 0.62, fd - 0.5, fd + 0.5, top, top + 0.55, 0x1A1B1E, light);
                     d.box(u - 0.6, u + 0.6, fd - 0.42, fd + 0.42, top + 0.55, top + 1.15, c.color(), light);
                     d.box(u - 0.6, u + 0.6, fd - 0.05, fd + 0.05, top + 1.15, top + 1.18, 0x111111, light);
