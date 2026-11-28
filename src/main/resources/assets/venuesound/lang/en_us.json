@@ -32,7 +32,7 @@
   "message.venuesound.cable_outputs_full": "No free output on this device.",
   "message.venuesound.cable_wrong_way": "Those can't be connected in that direction.",
   "message.venuesound.cable_already": "Already connected.",
-  "tooltip.venuesound.cable_help2": "Right-click a head or the cable to drag it · sneak + right-click: coil it up",
+  "tooltip.venuesound.cable_help2": "Right-click a head or the cable to drag it · sneak + right-click: straighten (again: coil up)",
   "screen.venuesound.src_rx": "RX %s",
   "screen.venuesound.src_mic": "MIC",
   "screen.venuesound.src_deck": "DECK",
@@ -147,7 +147,7 @@
   "message.venuesound.cable_no_mate": "%s doesn't mate with %s: a male end goes into a female end of the same connector. Use an adapter.",
   "message.venuesound.cable_held_by_other": "Someone else is holding that cable.",
   "message.venuesound.cable_picked_up": "Cable coiled up.",
-  "message.venuesound.cable_taut": "The cable is taut: it's plugged in at the other end.",
+  "message.venuesound.cable_taut": "The cable is taut: keep pulling and the plug pops out.",
   "message.venuesound.cable_yanked": "You yanked the cable out!",
   "message.venuesound.cable_signal": "Signal connected.",
   "message.venuesound.wired_mic_needs_xlr": "The mic takes an XLR female end.",
@@ -157,5 +157,6 @@
   "message.venuesound.wired_mic_no_phantom": "Mic connected through a non-XLR adapter: no phantom power reaches it, so it stays silent.",
   "message.venuesound.cable_speaker_level": "Speaker level can't go into a mic or line input: it would burn it. Only a passive speaker takes an amplifier output.",
   "message.venuesound.cable_level_low": "Connected, but it's mic level into a line input: very quiet. Use a console mic input (XLR) or a DI/preamp.",
-  "message.venuesound.cable_level_hot": "Connected, but it's line level into a mic preamp: hot. Turn the channel gain down, or use the jack (TRS) input."
+  "message.venuesound.cable_level_hot": "Connected, but it's line level into a mic preamp: hot. Turn the channel gain down, or use the jack (TRS) input.",
+  "message.venuesound.cable_relaid": "Cable straightened. Sneak + right-click again to coil it up."
 }

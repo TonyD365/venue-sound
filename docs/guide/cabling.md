@@ -26,7 +26,8 @@ up.
 | Right-click a **head** (empty hand or any item) | Pulls it out (of a socket, a mic or another cable) and you drag it |
 | Right-click **anywhere along the cable** | Grabs the cable at that point and you drag it |
 | While dragging the middle, right-click a block face | Hangs the cable there, like a cable clip |
-| **Sneak** + right-click the cable or a head | Coils the whole cable up (the item comes back if one was used) |
+| **Sneak** + right-click a plugged-in cable | Untangles it: lays it out straight from the plug |
+| **Sneak** + right-click again (or a loose cable) | Coils the whole cable up (the item comes back if one was used) |
 
 ## Rope physics
 
@@ -36,10 +37,12 @@ constraints) and every player sees the same cable, eased smoothly between update
 - **Slack or coiled** cable lies still: pulling one end only moves the part near it, the far end
   stays put. A cable on the floor doesn't slide on its own.
 - **Taut** cable passes the pull along its whole length, and drags a loose far end with it.
-- A taut cable whose far end is **plugged in** (or laid on a surface) **stops you**: you can't
-  walk further and a message says the cable is taut. We chose this over unplugging because a
-  real plug doesn't jump out when you lean on the cable. Only a hard yank (several blocks past the
-  cable's length at once: a teleport, a fall, an ender pearl) pulls the plug out.
+- "Taut" means the **straight line** between you and the plug is longer than the cable. Loops and
+  knots on the floor never count: pulling straightens them out, and a rope caught round a block
+  slides free.
+- A cable really at full length with its far end **plugged in** (or laid on a surface) **resists**:
+  you slow right down and a message says it's taut. Keep pulling for about two seconds (or yank
+  hard: a teleport, a fall) and the plug pops out. It never locks you in place.
 - Cables rest on blocks and on low obstacles, and go around walls rather than through them.
 
 ## Joining cables, extensions and adapters

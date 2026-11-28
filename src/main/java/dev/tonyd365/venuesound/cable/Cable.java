@@ -106,6 +106,12 @@ public final class Cable {
     /** Ticks without movement; the cable sleeps after a while. */
     public int still;
     public boolean dirtyTopology = true;
+    /** Ticks the rope ignores blocks for, so a snag around a block slides free. */
+    public int ghost;
+    /** Ticks a driver has kept the cable taut against a plug. */
+    public int strain;
+    /** Tick of the last sneak-click straighten. */
+    public long relaidAt = -1000;
 
     public Cable(int id, CableType type, boolean consumed, Vec3 start, Vec3 lay) {
         this.id = id;
@@ -232,8 +238,12 @@ public final class Cable {
             }
         }
         pinAll(lead, joined0, joined1);
+        boolean solid = ghost <= 0;
+        if (ghost > 0) {
+            ghost--;
+        }
         for (int i = 0; i < n; i++) {
-            if (forced(i, joined0, joined1) == null && lead[i] == null) {
+            if (solid && forced(i, joined0, joined1) == null && lead[i] == null) {
                 nodes[i] = collide(level, previous[i], nodes[i]);
             }
             moved = Math.max(moved, nodes[i].distanceToSqr(previous[i]));
@@ -293,6 +303,39 @@ public final class Cable {
             }
         }
         return worst;
+    }
+
+    /**
+     * How much further the straight line from node {@code from} to the nearest pinned point is than
+     * the rope between them: loops and knots lying on the floor don't count, only a really full-length pull.
+     */
+    public double taut(int from) {
+        double worst = 0;
+        for (int dir = -1; dir <= 1; dir += 2) {
+            for (int j = from + dir; j >= 0 && j < nodes.length; j += dir) {
+                if (pins[j] != null || (j == 0 && (ends[0].fixed() || ends[0].state == State.JOINED))
+                        || (j == last() && (ends[1].fixed() || ends[1].state == State.JOINED))) {
+                    worst = Math.max(worst, nodes[from].distanceTo(nodes[j]) - Math.abs(j - from) * segment);
+                    break;
+                }
+            }
+        }
+        return worst;
+    }
+
+    /** Lays the whole cable out straight from end {@code end}'s node along {@code dir}, untangling it. */
+    public void relay(int end, Vec3 dir) {
+        Vec3 start = nodes[endNode(end)];
+        Vec3 d = dir.multiply(1, 0, 1);
+        d = d.lengthSqr() < 1e-6 ? new Vec3(1, 0, 0) : d.normalize();
+        for (int k = 0; k < nodes.length; k++) {
+            int i = end == 0 ? k : last() - k;
+            nodes[i] = start.add(d.scale(segment * k)).add(0, k == 0 ? 0 : 0.05, 0);
+            previous[i] = nodes[i];
+            pins[i] = null;
+        }
+        strain = 0;
+        ghost = 0;
     }
 
     private static boolean resting(Level level, Vec3 p) {

@@ -53,7 +53,9 @@ public final class CableManager extends SavedData {
     /** How far a player may reach to grab or place, in blocks. */
     private static final double REACH = 7.5;
     /** Stretch at which a dragging player is held back, and at which a plug gives way. */
-    private static final double HOLD_BACK = 0.3, POP = 3.5;
+    private static final double HOLD_BACK = 0.3, POP = 2.5;
+    /** Ticks of steady pulling before the plug pops out. */
+    private static final int STRAIN_POP = 40;
 
     private final Map<Integer, Cable> cables = new LinkedHashMap<>();
     private int nextId = 1;
@@ -330,6 +332,25 @@ public final class CableManager extends SavedData {
             return;
         }
         if (sneak) {
+            int fixedEnd = -1;
+            for (int e = 0; e < 2; e++) {
+                Cable.State st = c.ends[e].state;
+                if (st == Cable.State.SOCKET || st == Cable.State.ANCHORED || st == Cable.State.JOINED) {
+                    fixedEnd = e;
+                }
+            }
+            if (fixedEnd >= 0 && !c.type.adapter() && ticks - c.relaidAt > 60) {
+                // first sneak-click on a cable that's plugged in: straighten it out from the plug
+                releaseHeld(player);
+                if (c.holder != null) {
+                    c.holder = null;
+                }
+                c.relay(fixedEnd, player.position().subtract(c.nodes[c.endNode(fixedEnd)]));
+                c.relaidAt = ticks;
+                player.displayClientMessage(Component.translatable("message.venuesound.cable_relaid").withStyle(ChatFormatting.AQUA), true);
+                changed(c);
+                return;
+            }
             pickUp(player, c);
             return;
         }
@@ -668,11 +689,21 @@ public final class CableManager extends SavedData {
                 who.add(level.getPlayerByUUID(c.ends[e].player));
             }
         }
+        boolean pulling = false;
         for (int i = 0; i < drivers.size(); i++) {
             int node = drivers.get(i);
             Player p = who.get(i);
-            double over = c.overstretch(node);
-            if (over > POP) {
+            double straight = c.taut(node);
+            if (straight <= HOLD_BACK) {
+                if (c.overstretch(node) > HOLD_BACK) {
+                    // the rope is caught on a block or wrapped around something: let it slide free
+                    c.ghost = 10;
+                }
+                continue;
+            }
+            pulling = true;
+            c.strain++;
+            if (straight > POP || c.strain > STRAIN_POP) {
                 // gives way: every plug and pin on this cable lets go
                 for (int e = 0; e < 2; e++) {
                     if (c.ends[e].state == Cable.State.SOCKET || c.ends[e].state == Cable.State.ANCHORED) {
@@ -681,25 +712,28 @@ public final class CableManager extends SavedData {
                     }
                 }
                 java.util.Arrays.fill(c.pins, null);
+                c.strain = 0;
                 p.displayClientMessage(Component.translatable("message.venuesound.cable_yanked").withStyle(ChatFormatting.RED), true);
                 changed(c);
-            } else if (over > HOLD_BACK) {
-                int toward = node == 0 ? 1 : node == c.last() ? c.last() - 1 : (c.nodes[node - 1].distanceTo(c.nodes[node]) > c.nodes[node + 1].distanceTo(c.nodes[node]) ? node - 1 : node + 1);
-                Vec3 pull = c.nodes[toward].subtract(c.nodes[node]).multiply(1, 0, 1);
-                if (pull.lengthSqr() > 1e-6) {
-                    Vec3 v = p.getDeltaMovement();
-                    Vec3 dir = pull.normalize();
-                    double away = v.dot(dir);
-                    double k = Math.min(0.6, over * 0.35);
-                    // cancel the motion away from the plug and pull back a little
-                    Vec3 nv = v.subtract(dir.scale(Math.min(0, away))).add(dir.scale(k));
-                    p.setDeltaMovement(nv);
-                    p.hurtMarked = true;
-                }
-                if (ticks % 30 == 0) {
-                    p.displayClientMessage(Component.translatable("message.venuesound.cable_taut").withStyle(ChatFormatting.GOLD), true);
-                }
+                return;
             }
+            int toward = node == 0 ? 1 : node == c.last() ? c.last() - 1 : (c.nodes[node - 1].distanceTo(c.nodes[node]) > c.nodes[node + 1].distanceTo(c.nodes[node]) ? node - 1 : node + 1);
+            Vec3 pull = c.nodes[toward].subtract(c.nodes[node]).multiply(1, 0, 1);
+            if (pull.lengthSqr() > 1e-6) {
+                Vec3 v = p.getDeltaMovement();
+                Vec3 dir = pull.normalize();
+                double away = v.dot(dir);
+                // resistance, never a wall: slows walking away to about a third, the player can still go on
+                Vec3 nv = v.subtract(dir.scale(Math.min(0, away) * 0.65)).add(dir.scale(Math.min(0.05, straight * 0.04)));
+                p.setDeltaMovement(nv);
+                p.hurtMarked = true;
+            }
+            if (ticks % 30 == 0) {
+                p.displayClientMessage(Component.translatable("message.venuesound.cable_taut").withStyle(ChatFormatting.GOLD), true);
+            }
+        }
+        if (!pulling && c.strain > 0) {
+            c.strain = Math.max(0, c.strain - 2);
         }
     }
 
@@ -925,6 +959,47 @@ public final class CableManager extends SavedData {
     }
 
     // ------------------------------------------------------------------ self-test hooks
+
+    /**
+     * Tangle test: walks a player holding the free end in circles around the plug, then away.
+     * Returns {held back while looped (must be false), popped or walkable after a full pull, straightened}.
+     */
+    public boolean[] testTangle(ServerPlayer player, Cable c) {
+        c.holder = player.getUUID();
+        c.heldNode = 0;
+        Vec3 plug = c.nodes[c.last()];
+        // circles: the rope lies in loops and knots round the plug, its whole length used up
+        double r = 0.6;
+        for (int i = 0; i <= c.last(); i++) {
+            double a = i * c.segment / r;
+            c.nodes[i] = plug.add(Math.cos(a) * r, 0.05, Math.sin(a) * r);
+        }
+        boolean heldWhileLooped = false;
+        for (int t = 0; t < 10; t++) {
+            c.strain = 0;
+            tension(c);
+            heldWhileLooped |= c.strain > 0;
+        }
+        // walk off: the held end goes past full length
+        Vec3 dir = new Vec3(1, 0, 0);
+        int steps = 0;
+        while (c.ends[1].state == Cable.State.SOCKET && steps++ < 200) {
+            for (int i = 0; i <= c.last(); i++) {
+                c.nodes[i] = plug.add(dir.scale((c.last() - i) * c.segment * (1.0 + 0.012 * Math.min(steps, 40))));
+            }
+            tension(c);
+        }
+        boolean freed = c.ends[1].state != Cable.State.SOCKET;
+        c.holder = null;
+        c.relay(1, dir);
+        boolean straight = c.nodes[0].distanceTo(c.nodes[c.last()]) > c.restLength() * 0.95;
+        return new boolean[]{heldWhileLooped, freed, straight};
+    }
+
+    /** Coils a cable up again (development self-test). */
+    public void testRemove(ServerPlayer player, Cable c) {
+        pickUp(player, c);
+    }
 
     /** Plugs an end straight into a device socket (development self-test). */
     public boolean testPlug(ServerPlayer player, Cable c, int end, BlockPos device, PortLayout.Dir dir, int index) {
