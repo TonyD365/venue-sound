@@ -21,7 +21,7 @@ public class SimpleNodeBlockEntity extends AudioNodeBlockEntity {
     }
 
     @Override
-    protected dev.tonyd365.venuesound.audio.RouterState.Node snapshot(net.minecraft.server.level.ServerLevel level, java.util.List<dev.tonyd365.venuesound.audio.RouterState.Out> outs) {
+    protected dev.tonyd365.venuesound.audio.RouterState.Node snapshot(net.minecraft.world.level.Level level, java.util.List<dev.tonyd365.venuesound.audio.RouterState.Out> outs) {
         int range = getBlockState().getBlock() instanceof StandMicBlock m ? m.range : 0;
         // channel flags: a stage box is multichannel; a condenser mic (gooseneck, choir) needs +48V
         int channel = getBlockState().getBlock() instanceof StageBoxBlock ? 1

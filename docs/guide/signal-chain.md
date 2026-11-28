@@ -9,7 +9,7 @@ console MAIN L/R, AUX 1/2 ─▶ (processors) ─▶ amplifier IN A / IN B ─�
 - **Sources**: wireless mics reach receivers on the same channel (1–16) within 128 blocks; worn
   headset and lavalier mics work the same way. Stand, gooseneck and choir mics pick up players
   close to them. Media decks and the console's USB player play files. The video capture device
-  takes WATERFrAMES screens in its zone.
+  takes every sound in its zone (jukeboxes, note blocks, WATERFrAMES screens...).
 - **Console**: each input strip applies gain, 3-band EQ, its fader and pan, and sends to the
   buses: **MAIN L**, **MAIN R**, **AUX 1**, **AUX 2**, and the effects unit (an echo, returned to
   MAIN). Mute cuts the strip.

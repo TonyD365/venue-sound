@@ -3,6 +3,6 @@
   "minVersion": "0.8",
   "package": "dev.tonyd365.venuesound.mixin",
   "compatibilityLevel": "JAVA_17",
-  "client": ["MouseHandlerMixin", "WaterframesDisplayMixin", "MinecraftUseMixin"],
+  "client": ["MouseHandlerMixin", "SoundEngineMixin", "WaterframesDisplayMixin", "MinecraftUseMixin"],
   "injectors": {"defaultRequire": 1}
 }

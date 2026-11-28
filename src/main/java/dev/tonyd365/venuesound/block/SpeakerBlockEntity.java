@@ -93,7 +93,7 @@ public class SpeakerBlockEntity extends AudioNodeBlockEntity {
     }
 
     @Override
-    protected RouterState.Node snapshot(ServerLevel level, List<RouterState.Out> outs) {
+    protected RouterState.Node snapshot(net.minecraft.world.level.Level level, List<RouterState.Out> outs) {
         double height = getBlockState().getBlock() instanceof ProSpeakerBlock p ? p.soundHeight
                 : getBlockState().getBlock() instanceof ConcertSpeakerBlock ? 3.0D
                 : getBlockState().getBlock() instanceof PaSpeakerBlock ? 1.0D : 0.5D;

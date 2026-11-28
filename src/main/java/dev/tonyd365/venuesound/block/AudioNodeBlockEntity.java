@@ -193,8 +193,17 @@ public abstract class AudioNodeBlockEntity extends BlockEntity {
         }
     }
 
-    protected RouterState.Node snapshot(ServerLevel level, List<RouterState.Out> outs) {
+    protected RouterState.Node snapshot(net.minecraft.world.level.Level level, List<RouterState.Out> outs) {
         return new RouterState.Node(dimPos(), kind(), outs, 0, null, 0F, 0, 0.5D);
+    }
+
+    /** The same snapshot built from this client's copy of the device, for client-side area capture. */
+    public final RouterState.Node clientSnapshot() {
+        List<RouterState.Out> outs = new ArrayList<>(links.size());
+        for (Link l : links) {
+            outs.add(new RouterState.Out(new DimPos(level.dimension(), l.target()), l.fromPort(), l.toPort(), l.gain()));
+        }
+        return snapshot(level, List.copyOf(outs));
     }
 
     public final void removeFromRouter() {

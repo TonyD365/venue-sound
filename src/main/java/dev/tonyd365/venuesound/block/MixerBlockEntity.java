@@ -172,7 +172,7 @@ public class MixerBlockEntity extends AudioNodeBlockEntity {
     // ------------------------------------------------------------------ router / persistence
 
     @Override
-    protected RouterState.Node snapshot(ServerLevel level, List<RouterState.Out> outs) {
+    protected RouterState.Node snapshot(net.minecraft.world.level.Level level, List<RouterState.Out> outs) {
         DimPos[] in = new DimPos[INPUTS];
         for (int i = 0; i < INPUTS; i++) {
             in[i] = inputs[i] == null ? null : new DimPos(level.dimension(), inputs[i]);

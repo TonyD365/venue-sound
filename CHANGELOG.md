@@ -2,6 +2,15 @@
 
 ## 1.0.1 (2026-11-28)
 
+- **Area sound capture**: the Video Capture zone now captures every sound in it. Jukeboxes, note
+  blocks, mobs, other mods' sounds and video mods that use Minecraft's sound engine are muted at
+  the source and played from the venue's speakers through the console strip the zone feeds (gain,
+  EQ, processors, fader, mute, effects, amp), with the speakers' direction and distance. It all
+  happens on each client, with no extra network traffic.
+- **WATERFrAMES screens play from the speakers**: their WATERMeDIA (VLC) audio is taken through
+  libvlc audio callbacks and routed the same way. If the installed WATERMeDIA can't be hooked, the
+  screen keeps the old volume-only behaviour.
+
 - **Cables no longer trap you**: "taut" is now the straight-line distance to the plug against the
   cable's length, so loops and knots from walking round a plugged cable don't hold you back. At
   full length the cable resists instead of stopping you, and about two seconds of pulling pops the

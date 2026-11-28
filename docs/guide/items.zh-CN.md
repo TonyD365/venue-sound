@@ -314,8 +314,13 @@ I = 铁锭，R = 红石粉，J = 唱片机。
 
 <img src="../images/items/video_capture-icon.png" alt="视频采集器 icon" width="64"> <img src="../images/items/video_capture.jpg" alt="视频采集器 in the world" width="480">
 
-把 WATERFrAMES 屏幕的声音接进调音台。采集区里的屏幕音量跟着调音台的推子和静音走，离音箱近就大声。
-（屏幕的声音是在每个玩家自己的电脑上播放的，所以没法真的从音箱方向传来。）
+把一片区域里的所有声音采进调音台。把它用线接到调音台的某个输入后，采集区里发出的任何声音都会在原地被静音，
+改为经过这一路通道（增益、EQ、处理器、推子、静音、效果、功放）从场地的音箱里放出来：声音来自音箱的方向，离得越近越响。
+唱片机、音符盒、生物、其他模组的声音，以及走 Minecraft 声音系统的视频模组都算在内。采集区里的 WATERFrAMES 屏幕也会被采集：
+视频的声音直接从 WATERMeDIA 的播放器里取出来，再从音箱播放。（如果装的 WATERMeDIA 版本接不上，屏幕就退回到原来的做法：
+只让音量跟着调音台走。）
+
+采集在每个玩家自己的电脑上完成，用的是客户端已经知道的接线，不增加任何网络流量。VenueSound 自己音箱发出的声音不会被再次采集。
 
 **配方**（得 1 个）：
 
@@ -1192,7 +1197,7 @@ I = 铁锭，R = 红石粉，C = 红石比较器。
 
 <img src="../images/items/zone_selector-icon.png" alt="区域选择器 icon" width="64"> <img src="../images/items/zone_selector.jpg" alt="区域选择器 in the world" width="480">
 
-为[视频采集器](#视频采集器)划定采集区：区域里的 WATERFrAMES 屏幕会通过调音台播放。
+为[视频采集器](#视频采集器)划定采集区：区域里的所有声音（包括 WATERFrAMES 屏幕）会经过调音台从音箱播放。
 
 **配方**（得 1 个）：
 
