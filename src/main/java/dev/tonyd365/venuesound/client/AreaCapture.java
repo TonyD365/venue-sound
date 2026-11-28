@@ -205,12 +205,30 @@ public final class AreaCapture {
     private static volatile Map<DimPos, RouterState.Node> nodes = Map.of();
     private static volatile Vec3 listener = Vec3.ZERO;
     private static final SignalEngine<RouterState.Node> ENGINE = new SignalEngine<>();
+    static {
+        // captured sound is mixed here on the client, so it drives this console's meters directly
+        // (the server never hears it, and its meter packets only carry what it routes itself)
+        ENGINE.setMeter((console, strip, input, l, r) -> {
+            float[] levels = new float[2 + dev.tonyd365.venuesound.block.MixerLayout.MAX_STRIPS];
+            levels[0] = Math.min(1F, l);
+            levels[1] = Math.min(1F, r);
+            if (strip >= 0 && strip < dev.tonyd365.venuesound.block.MixerLayout.MAX_STRIPS) {
+                levels[2 + strip] = Math.min(1F, input);
+            }
+            ConsoleMeters.update(console.pos().pos(), levels);
+            if (input > 0.0005F) {
+                AreaCapture.METERED.incrementAndGet();
+            }
+        });
+    }
     private static final Map<DimPos, SpeakerVoice> VOICES = new HashMap<>();
     private static Thread thread;
 
     /** For the self-test: sounds captured, frames sent to speakers. */
     public static final AtomicInteger CAPTURED = new AtomicInteger();
     public static final AtomicInteger FRAMES_OUT = new AtomicInteger();
+    /** For the self-test: frames that moved a console meter. */
+    public static final AtomicInteger METERED = new AtomicInteger();
 
     private AreaCapture() {
     }

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Console meters show captured sound**: sound from a Video Capture zone (WATERFrAMES, jukeboxes
+  and the rest) now moves the console's input and MAIN meters. It is mixed on each client, so
+  the meters are driven there too.
+
 ## 1.1.2 (2026-11-28)
 
 - **Line Labels look like real cable tags**: a small coloured strap round the cable with a flat
