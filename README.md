@@ -32,7 +32,7 @@ player from where they stand. Every knob, fader, switch and socket is used right
 with a right-click or the mouse wheel. Built on [Simple Voice Chat](https://modrinth.com/plugin/simple-voice-chat).
 
 <p align="center">
-  <a href="https://tonyd365.github.io/venue-sound/#video"><img src="docs/images/demo.gif" alt="The VS-12 console in game: faders moving, EQ knobs turning and the meters following the sound" width="720"></a>
+  <a href="https://tonyd365.github.io/venue-sound/#video"><img src="docs/images/demo.gif" alt="A WATERFrAMES screen on stage playing a video, its sound captured into the console and out of the PA" width="720"></a>
   <br><sub>Every fader, knob and button works, with live meters. <a href="https://tonyd365.github.io/venue-sound/#video"><b>▶ Watch the 50-second video</b></a> (with music and subtitles).</sub>
 </p>
 
@@ -71,7 +71,7 @@ on its model. Full details: [signal chain guide](docs/guide/signal-chain.md).
 | **Mixing** | VS-12 console (8 mono + 2 stereo, 3×2 blocks), VS-24 console (16 mono + 4 stereo, 5×2 blocks): gain, peak LED, HI/MID/LOW EQ, AUX 1/2, EFX, pan, mute, PFL, faders, USB player, meters |
 | **Rack** | Power amplifier, graphic EQ, compressor/limiter, effects processor, crossover, power sequencer, rack cabinet |
 | **Speakers** | Line array module, flown line array with truss point, PA cabinet, 4×6 concert stack, floor wedge, subwoofer, in-ear monitor transmitter and earpiece |
-| **Cabling** | XLR mic cable, speaker cable, multicore snake, stage box (8/16 ch), wall outlet, DI box, cable clips, cable reel |
+| **Cabling** | Physical cables with real plugs, extensions and adapters; XLR mic cable, speaker cable, multicore snake (also bundles cables, with breakout tails), stage box (8/16 ch), wall outlets with four separate lines S1–S4 (one cable links two outlets), DI box, cable clips, cable reel, line labels |
 
 Every device: [device guide](docs/guide/devices.md).
 

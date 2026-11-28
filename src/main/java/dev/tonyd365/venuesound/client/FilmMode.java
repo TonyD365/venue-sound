@@ -17,6 +17,7 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Difficulty;
@@ -73,7 +74,11 @@ public final class FilmMode {
         return List.of(
                 // 0-100: arrive over the venue
                 new Move(100, v(10, 18, 30), v(4, 11, 20), stageC, v(0, 1, -2)),
-                // 100-200: the wireless receiver; its cable is plugged in at 140
+                // 100-220: a WATERFrAMES screen on stage playing a clip
+                new Move(120, v(-3.5, 3.6, -2.5), v(3.0, 3.2, -3.5), v(0, 3.0, -11), v(0.3, 2.8, -11)),
+                // 220-320: the Video Capture zone round it, cabled to the console: its sound goes to the PA
+                new Move(100, v(8.5, 3.0, -4.5), v(7.0, 2.6, -3.5), v(5.2, 1.3, -9), v(2.0, 2.2, -10.5)),
+                // (all times below are + O) 100-200: the wireless receiver; its cable is plugged in at 140
                 new Move(100, v(10.5, 2.6, 10.2), v(9.2, 2.2, 8.8), v(7.5, 1.2, 6.5), v(7.5, 1.1, 6.5)),
                 // 200-320: along the cables from the desk to the PA
                 new Move(120, v(6, 4, 11), v(-12, 5, 2), desk, v(-9, 2, -8)),
@@ -86,17 +91,23 @@ public final class FilmMode {
                 // 720-840: a singer on stage with the wired condenser mic (third person, see SINGER)
                 new Move(120, v(0, 0, 0), v(0, 0, 0), v(0, 0, 0), v(0, 0, 0)),
                 // 840-940: an XLR cable joined to an extension, and adapters, on the floor
-                new Move(100, v(4.0, 1.1, 2.6), v(1.2, 0.9, 2.5), v(2.9, 0.05, 1.0), v(1.6, 0.05, 0.6)),
+                new Move(100, v(4.0, 1.7, 2.8), v(1.4, 1.6, 2.7), v(2.9, 0.05, 1.0), v(1.8, 0.05, 0.8)),
                 // 940-1040: monitors and intercom on stage
                 new Move(100, v(4, 3.2, -2.5), v(-2, 2.8, -3.0), v(1, 1.6, -6.5), v(-1, 1.5, -6.5)),
                 // 1040-1160: the desk again, run from outside (OSC): faders move by themselves
                 new Move(120, v(3.5, 4.4, 11), v(-2.5, 4.4, 11), v(0.8, 1.2, 6.4), v(0.8, 1.2, 6.4)),
-                // 1160-1260: pull back over the whole venue
+                // 1160-1260: a snake bundle: three mic cables sleeved into one, fanning out at each end
+                new Move(100, v(-8.5, 3.2, 1.5), v(-7.5, 2.6, -2.5), v(-3.5, 0.3, -1.5), v(-4.5, 0.8, -6.5)),
+                // 1260-1340: line labels on the mic cables
+                new Move(80, v(-3.2, 2.5, -5.6), v(-6.6, 2.4, -5.8), v(-5.0, 1.2, -8.3), v(-5.2, 1.2, -8.3)),
+                // 1340-1440: pull back over the whole venue
                 new Move(100, v(4, 9, 18), v(14, 22, 34), v(0, 1, -2), stageC));
     }
 
     /** The singer shot's ticks: the player stands on stage holding the wired mic, seen from the front. */
-    private static final int SINGER = 720, SINGER_END = 840;
+    private static final int O = 220, SINGER = 720 + O, SINGER_END = 840 + O;
+    /** The clip the screen plays: self-made (tools/make_film_clip.sh), served from the film folder. */
+    private static final String CLIP = System.getProperty("venuesound.filmClip", "http://127.0.0.1:8765/clip.mp4");
 
     private static Vec3 v(double x, double yy, double z) {
         return new Vec3(x, y + yy, z);
@@ -177,11 +188,13 @@ public final class FilmMode {
             mc.getSingleplayerServer().execute(() -> {
                 var sp = mc.getSingleplayerServer().getPlayerList().getPlayers().get(0);
                 sp.getAbilities().flying = true;
+                sp.noPhysics = true;
                 sp.onUpdateAbilities();
                 sp.teleportTo(sp.serverLevel(), c.x, c.y - 1.62, c.z, fy, fp);
             });
         }
         mc.player.getAbilities().flying = true;
+        mc.player.noPhysics = true;
         mc.player.setDeltaMovement(Vec3.ZERO);
         mc.player.moveTo(cam.x, cam.y - 1.62, cam.z, yaw, pitch);
         mc.player.setOldPosAndRot();
@@ -222,8 +235,8 @@ public final class FilmMode {
                     .setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY));
         }
         // faders: a slow ride on the console close-up, then "OSC" moving several at once
-        if ((t >= 320 && t < 500) || (t >= 1040 && t < 1160)) {
-            double ph = (t - 320) / 20.0;
+        if ((t >= 320 + O && t < 500 + O) || (t >= 1040 + O && t < 1160 + O)) {
+            double ph = (t - 320 - O) / 20.0;
             server.execute(() -> {
                 if (server.overworld().getBlockEntity(console) instanceof MixerBlockEntity mx) {
                     // channel 1 rides round the gold 0 dB mark, three quarters up; channel 2 sits on it
@@ -231,7 +244,7 @@ public final class FilmMode {
                     mx.set("fader.1", 1.0F);
                     mx.set("high.0", (float) Math.round(6 * Math.sin(ph * 0.5)) * 2F);
                     mx.set("aux1.0", (float) (0.5 + 0.5 * Math.sin(ph * 0.6)));
-                    if (t >= 1040) {
+                    if (t >= 1040 + O) {
                         for (int s = 2; s < 8; s++) {
                             mx.set("fader." + s, (float) MixerLayout.faderGain(0.7 + 0.2 * Math.sin(ph * 0.8 + s)));
                         }
@@ -241,16 +254,16 @@ public final class FilmMode {
                 }
             });
         }
-        // live meters: a singing voice on channel 1 and the mix on MAIN
-        if (t >= 150) {
-            double s = Math.abs(Math.sin(t * 0.37)) * 0.6 + Math.abs(Math.sin(t * 0.11)) * 0.35;
-            float main = (float) Math.min(1, 0.15 + s * 0.55);
+        // meters: captured sound plays on each player's own computer, so the server's meters never see it;
+        // the film animates them to the music instead
+        if (t >= 100) {
+            double v = Math.abs(Math.sin(t * 0.37)) * 0.6 + Math.abs(Math.sin(t * 0.11)) * 0.35;
+            float main = (float) Math.min(1, 0.2 + v * 0.55);
             float[] levels = new float[22];
             levels[0] = main;
             levels[1] = (float) Math.min(1, main * (0.9 + 0.1 * Math.sin(t * 0.5)));
-            levels[2] = (float) Math.min(1, 0.3 + s * 0.6);
-            levels[3] = (float) (0.2 + s * 0.4);
-            levels[2] = t % 47 < 3 ? 0.95F : levels[2]; // an occasional PEAK
+            levels[2] = (float) Math.min(1, 0.3 + v * 0.6);
+            levels[3] = t % 47 < 3 ? 0.95F : (float) (0.2 + v * 0.4); // an occasional PEAK
             ConsoleMeters.update(console, levels);
         }
     }
@@ -305,8 +318,66 @@ public final class FilmMode {
         iem = new BlockPos(-3, y + 1, -9);
         place(level, Registration.IEM_TRANSMITTER, iem, Direction.SOUTH);
         place(level, Registration.STAGE_BOX, new BlockPos(3, y + 1, -10), Direction.SOUTH);
+        for (int i = 0; i < bandMics.length; i++) {
+            bandMics[i] = new BlockPos(-6 + i, y + 1, -9);
+            place(level, Registration.STAND_MIC, bandMics[i], Direction.SOUTH);
+        }
+        screen(level);
+        capture = new BlockPos(5, y + 1, -9);
+        place(level, Registration.VIDEO_CAPTURE, capture, Direction.SOUTH);
+        if (level.getBlockEntity(capture) instanceof dev.tonyd365.venuesound.block.VideoCaptureBlockEntity vc) {
+            vc.setZone(new BlockPos(-5, y, -12), new BlockPos(5, y + 6, -10));
+        }
         cables(level);
         built = true;
+    }
+
+    private static final BlockPos[] bandMics = new BlockPos[3];
+    private static BlockPos capture;
+
+    /** A WATERFrAMES big TV on the stage's back wall, playing {@link #CLIP} (if WATERFrAMES is installed). */
+    private static void screen(ServerLevel level) {
+        var id = net.minecraft.resources.ResourceLocation.tryParse("waterframes:big_tv");
+        if (!BuiltInRegistries.BLOCK.containsKey(id)) {
+            VenueSound.LOGGER.warn("film: WATERFrAMES is not installed, no screen");
+            return;
+        }
+        BlockState state = BuiltInRegistries.BLOCK.get(id).defaultBlockState();
+        for (var prop : state.getProperties()) {
+            if (prop.getName().equals("facing") || prop.getName().equals("attached_face")) {
+                Direction d = prop.getName().equals("facing") ? Direction.SOUTH : Direction.NORTH;
+                state = setDir(state, prop, d);
+            }
+        }
+        BlockPos pos = new BlockPos(0, y + 2, -11);
+        level.setBlock(pos, state, 3);
+        var be = level.getBlockEntity(pos);
+        if (be == null) {
+            VenueSound.LOGGER.warn("film: no screen block entity");
+            return;
+        }
+        var tag = be.saveWithoutMetadata();
+        tag.putString("url", CLIP);
+        tag.putString("uri_list", CLIP);
+        tag.putBoolean("active", true);
+        tag.putBoolean("loop", true);
+        tag.putBoolean("paused", false);
+        tag.putFloat("min_x", -2F);
+        tag.putFloat("max_x", 3F);
+        tag.putFloat("min_y", 0F);
+        tag.putFloat("max_y", 2.8F);
+        tag.putInt("volume", 100);
+        tag.putInt("volume_min_range", 10);
+        tag.putInt("volume_max_range", 30);
+        be.load(tag);
+        be.setChanged();
+        level.sendBlockUpdated(pos, state, state, 3);
+        VenueSound.LOGGER.info("film: screen at {} playing {}", pos, CLIP);
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static BlockState setDir(BlockState state, net.minecraft.world.level.block.state.properties.Property prop, Direction d) {
+        return prop.getPossibleValues().contains(d) ? state.setValue(prop, (Comparable) d) : state;
     }
 
     private static void place(ServerLevel level, Block block, BlockPos pos, Direction facing) {
@@ -350,7 +421,37 @@ public final class FilmMode {
             CableType t = new CableType[]{CableType.ADAPTER_XLR_TRS, CableType.ADAPTER_TRS_SPEAKON, CableType.ADAPTER_XLR_FF, CableType.SPEAKON_COUPLER}[i];
             mgr.create(sp, new ItemStack(Registration.AUDIO_CABLE), t, new BlockPos(2, y - 1, 0), Direction.UP, v(2.3 + i * 0.32, 0, 0.9 + (i % 2) * 0.2));
         }
+        // the screen's sound: Video Capture OUT -> the console's first stereo input
+        for (PortLayout.Port port : PortLayout.ports("mixer")) {
+            if (port.dir() == PortLayout.Dir.IN && port.label().contains("/")) {
+                cable(level, sp, CableType.AUDIO, capture, 0, console, port.index(), v(5.5, 1, -8.0));
+                break;
+            }
+        }
+        // three band mics -> console IN 5-7, their cables sleeved into one snake
+        int[] ids = new int[bandMics.length];
+        for (int i = 0; i < bandMics.length; i++) {
+            Cable c = mgr.create(sp, new ItemStack(Registration.XLR_CABLE), CableType.XLR, bandMics[i].below(), Direction.UP,
+                    Vec3.atBottomCenterOf(bandMics[i]).add(0, 0, 0.6));
+            boolean in = c != null && mgr.testPlug(sp, c, 0, bandMics[i], PortLayout.Dir.OUT, 0) && mgr.testPlug(sp, c, 1, console, PortLayout.Dir.IN, 4 + i);
+            ids[i] = in ? c.id : -1;
+        }
         mgr.releaseHeld(sp);
+        // labels near the stage end of each mic cable, and on the lead vocal's cable
+        String[] names = {"KEYS", "GTR", "BASS"};
+        sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Registration.LINE_LABEL, 16));
+        for (int i = 0; i < ids.length; i++) {
+            Cable c = mgr.cable(ids[i]);
+            if (c != null) {
+                mgr.addLabel(sp, c.id, Math.min(c.last(), 2), names[i], new int[]{0xE8B84A, 0x3FA34D, 0x3B7BD8}[i]);
+            }
+        }
+        if (a != null) {
+            mgr.addLabel(sp, a.id, Math.min(a.last(), 2), "VOX 1", 0xD0312B);
+        }
+        sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        Cable trunk = mgr.testBundle(ids, 2, 3);
+        VenueSound.LOGGER.info("film: snake bundle {}", trunk != null);
         mgr.relinkNow();
         VenueSound.LOGGER.info("film: cables laid, mic chain {}, wired mic cable {}", ok, mic);
     }
