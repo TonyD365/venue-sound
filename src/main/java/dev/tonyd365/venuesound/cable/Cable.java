@@ -119,6 +119,13 @@ public final class Cable {
      * free and fan out at both ends. Null on an ordinary cable.
      */
     public int[] members;
+
+    /** A Line Label clipped onto the cable at node {@code node}. */
+    public record Label(int node, String text) {
+    }
+
+    /** Line Labels on this cable, any number, anywhere along it. */
+    public final java.util.List<Label> labels = new java.util.ArrayList<>();
     /** Trunk only: how long each member's tail is at end 0 and end 1 of the members, in blocks. */
     public double tail0, tail1;
 
@@ -476,6 +483,16 @@ public final class Cable {
             t.putDouble("Tail1", tail1);
             t.putDouble("Segment", segment);
         }
+        if (!labels.isEmpty()) {
+            ListTag l = new ListTag();
+            for (Label lb : labels) {
+                CompoundTag c = new CompoundTag();
+                c.putInt("N", lb.node());
+                c.putString("T", lb.text());
+                l.add(c);
+            }
+            t.put("Labels", l);
+        }
         return t;
     }
 
@@ -508,6 +525,11 @@ public final class Cable {
             if (idx > 0 && idx < c.last()) {
                 c.pins[idx] = new Vec3(pt.getDouble("X"), pt.getDouble("Y"), pt.getDouble("Z"));
             }
+        }
+        ListTag l = t.getList("Labels", Tag.TAG_COMPOUND);
+        for (int i = 0; i < l.size(); i++) {
+            CompoundTag lt = l.getCompound(i);
+            c.labels.add(new Label(Math.max(0, Math.min(c.last(), lt.getInt("N"))), lt.getString("T")));
         }
         return c;
     }

@@ -167,5 +167,10 @@
   "message.venuesound.bundle_tails_long": "Those tails are longer than the cable: no core left to bundle.",
   "message.venuesound.bundle_removed": "Snake taken off: %s cables lie loose again, still plugged in.",
   "message.venuesound.bundle_none": "Click a cable with the snake first to start a bundle.",
-  "message.venuesound.bundle_tails": "Breakout tails: head %s blocks, tail %s blocks."
+  "message.venuesound.bundle_tails": "Breakout tails: head %s blocks, tail %s blocks.",
+  "item.venuesound.line_label": "Line Label",
+  "tooltip.venuesound.line_label": "Right-click any point of a cable to label it",
+  "tooltip.venuesound.line_label2": "Sneak + right-click a label twice to take it off",
+  "screen.venuesound.line_label": "Label text",
+  "message.venuesound.label_again": "Sneak + right-click again to take the label off"
 }

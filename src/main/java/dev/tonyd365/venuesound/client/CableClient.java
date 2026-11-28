@@ -24,6 +24,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 
@@ -51,6 +53,7 @@ public final class CableClient {
         Vec3[] target;
         Vec3[] shown;
         Vec3[] before;
+        java.util.List<Cable.Label> labels = java.util.List.of();
 
         int last() {
             return target.length - 1;
@@ -84,6 +87,11 @@ public final class CableClient {
             for (int i = 0; i < n; i++) {
                 nodes[i] = o.add(buf.readFloat(), buf.readFloat(), buf.readFloat());
             }
+            int nl = buf.readVarInt();
+            java.util.List<Cable.Label> labels = new java.util.ArrayList<>(nl);
+            for (int i = 0; i < nl; i++) {
+                labels.add(new Cable.Label(buf.readVarInt(), buf.readUtf(64)));
+            }
             client.execute(() -> {
                 View v = CABLES.get(id);
                 if (v == null || v.target.length != n) {
@@ -102,6 +110,7 @@ public final class CableClient {
                 v.holder = holder;
                 v.heldNode = held;
                 v.target = nodes;
+                v.labels = labels;
             });
         });
         ClientNet.receive(CablePackets.REMOVE, (client, buf) -> {
@@ -172,6 +181,95 @@ public final class CableClient {
         return best;
     }
 
+    private static int armedCable = -1, armedLabel = -1;
+    private static long armedAt;
+
+    /** Where a label sits: on the cable at its node. */
+    private static Vec3 labelPos(View v, Vec3[] p, Cable.Label l) {
+        return p[Math.max(0, Math.min(v.last(), l.node()))];
+    }
+
+    /** {cable id, label index} of the label under the crosshair, or null. */
+    @Nullable
+    private static int[] pickLabel(Minecraft mc) {
+        Vec3 eye = mc.player.getEyePosition(1F);
+        Vec3 look = mc.player.getViewVector(1F);
+        int[] best = null;
+        double bestT = 5.0;
+        for (Map.Entry<Integer, View> en : CABLES.entrySet()) {
+            View v = en.getValue();
+            if (v.labels.isEmpty()) {
+                continue;
+            }
+            Vec3[] p = positions(v, 1F, mc);
+            for (int i = 0; i < v.labels.size(); i++) {
+                Vec3 q = labelPos(v, p, v.labels.get(i)).add(0, 0.12, 0);
+                double t = q.subtract(eye).dot(look);
+                if (t > 0 && t < bestT && eye.add(look.scale(t)).distanceTo(q) < 0.22) {
+                    bestT = t;
+                    best = new int[] {en.getKey(), i};
+                }
+            }
+        }
+        return best;
+    }
+
+    /** Text entry for a new Line Label. */
+    private static final class LabelScreen extends net.minecraft.client.gui.screens.Screen {
+        private final int id, node;
+        private net.minecraft.client.gui.components.EditBox box;
+
+        LabelScreen(int id, int node) {
+            super(Component.translatable("screen.venuesound.line_label"));
+            this.id = id;
+            this.node = node;
+        }
+
+        @Override
+        protected void init() {
+            box = new net.minecraft.client.gui.components.EditBox(font, width / 2 - 100, height / 2 - 10, 200, 20, getTitle());
+            box.setMaxLength(32);
+            box.setHint(getTitle());
+            ItemStack held = Minecraft.getInstance().player.getMainHandItem();
+            //? if >=1.21 {
+            /*if (held.has(net.minecraft.core.component.DataComponents.CUSTOM_NAME)) {
+            *///?} else
+            if (held.hasCustomHoverName()) {
+                box.setValue(held.getHoverName().getString());
+            }
+            addRenderableWidget(box);
+            setInitialFocus(box);
+            addRenderableWidget(net.minecraft.client.gui.components.Button.builder(net.minecraft.network.chat.CommonComponents.GUI_DONE, b -> done())
+                    .bounds(width / 2 - 50, height / 2 + 16, 100, 20).build());
+        }
+
+        private void done() {
+            String t = box.getValue().strip();
+            if (!t.isEmpty()) {
+                FriendlyByteBuf buf = PacketByteBufs.create();
+                buf.writeVarInt(id);
+                buf.writeVarInt(node);
+                buf.writeUtf(t, 64);
+                ClientNet.send(CablePackets.LABEL, buf);
+            }
+            onClose();
+        }
+
+        @Override
+        public boolean keyPressed(int key, int scan, int mods) {
+            if (key == 257 || key == 335) { // Enter
+                done();
+                return true;
+            }
+            return super.keyPressed(key, scan, mods);
+        }
+
+        @Override
+        public boolean isPauseScreen() {
+            return false;
+        }
+    }
+
     @Nullable
     private static Map.Entry<Integer, View> mine(Minecraft mc) {
         for (Map.Entry<Integer, View> en : CABLES.entrySet()) {
@@ -213,9 +311,35 @@ public final class CableClient {
             mc.player.swing(InteractionHand.MAIN_HAND);
             return true;
         }
+        if (mc.player.isShiftKeyDown()) {
+            int[] lb = pickLabel(mc);
+            if (lb != null) {
+                // sneak + right-click twice (within 2 s) takes a label off
+                long now = mc.level.getGameTime();
+                if (lb[0] == armedCable && lb[1] == armedLabel && now - armedAt < 40) {
+                    FriendlyByteBuf buf = PacketByteBufs.create();
+                    buf.writeVarInt(lb[0]);
+                    buf.writeVarInt(lb[1]);
+                    ClientNet.send(CablePackets.UNLABEL, buf);
+                    armedCable = -1;
+                } else {
+                    armedCable = lb[0];
+                    armedLabel = lb[1];
+                    armedAt = now;
+                    mc.player.displayClientMessage(Component.translatable("message.venuesound.label_again"), true);
+                }
+                mc.player.swing(InteractionHand.MAIN_HAND);
+                return true;
+            }
+        }
         Hit h = pick(mc, -1, -1);
         if (h == null) {
             return false;
+        }
+        if (!mc.player.isShiftKeyDown() && mc.player.getMainHandItem().getItem() instanceof dev.tonyd365.venuesound.item.LineLabelItem) {
+            mc.setScreen(new LabelScreen(h.id(), h.node()));
+            mc.player.swing(InteractionHand.MAIN_HAND);
+            return true;
         }
         View v = CABLES.get(h.id());
         boolean head = h.node() == 0 || h.node() == v.last();
@@ -292,6 +416,7 @@ public final class CableClient {
         pose.translate(-cam.x, -cam.y, -cam.z);
         Matrix4f m = pose.last().pose();
         VertexConsumer vc = buffers.getBuffer(RenderType.debugQuads());
+        java.util.List<Object[]> tags = new java.util.ArrayList<>();
         for (View v : CABLES.values()) {
             if (cam.distanceToSqr(v.shown[0]) > 256 * 256 && cam.distanceToSqr(v.shown[v.last()]) > 256 * 256) {
                 continue;
@@ -320,6 +445,29 @@ public final class CableClient {
                 boolean plugged = v.state[e] == Cable.State.SOCKET || v.state[e] == Cable.State.JOINED;
                 head(vc, m, p[i], f, v.type.connector(e), v.type.male(e), plugged, v.state[e], v.type.adapter() ? 0.5 : 1.0);
             }
+            for (Cable.Label l : v.labels) {
+                Vec3 at = labelPos(v, p, l);
+                int k = Math.max(0, Math.min(v.last(), l.node()));
+                Vec3 along = p[Math.min(v.last(), k + 1)].subtract(p[Math.max(0, k - 1)]);
+                Vec3 ax = along.lengthSqr() < 1e-8 ? new Vec3(1, 0, 0) : along.normalize();
+                // a white sleeve round the cable, and a flag standing up from it
+                cylinder(vc, m, at.subtract(ax.scale(0.07)), at.add(ax.scale(0.07)), 0.055, 0.055, 0xF2EEE2, true, true);
+                tags.add(new Object[] {at, l.text()});
+            }
+        }
+        for (Object[] tg : tags) {
+            Vec3 at = (Vec3) tg[0];
+            String text = (String) tg[1];
+            pose.pushPose();
+            pose.translate(at.x, at.y + 0.18, at.z);
+            pose.mulPose(ctx.camera().rotation());
+            float k = 0.012F;
+            pose.scale(-k, -k, k);
+            net.minecraft.client.gui.Font font = mc.font;
+            float w = font.width(text) / 2F;
+            font.drawInBatch(text, -w, 0, 0xFF1B1B1E, false, pose.last().pose(), buffers,
+                    net.minecraft.client.gui.Font.DisplayMode.NORMAL, 0xF0F2EEE2, 0xF000F0);
+            pose.popPose();
         }
         pose.popPose();
     }

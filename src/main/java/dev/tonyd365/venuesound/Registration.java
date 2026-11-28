@@ -95,6 +95,7 @@ public final class Registration {
     public static final String[] EXTRA_CABLES = {"trs_extension", "xlr_extension", "adapter_xlr_trs", "adapter_trs_xlr", "adapter_xlr_mm",
             "adapter_xlr_ff", "adapter_speakon_trs", "adapter_trs_speakon", "speakon_coupler"};
     public static final java.util.List<AudioCableItem> EXTRA_CABLE_ITEMS = new java.util.ArrayList<>();
+    public static final dev.tonyd365.venuesound.item.LineLabelItem LINE_LABEL = new dev.tonyd365.venuesound.item.LineLabelItem(new Item.Properties());
     public static final dev.tonyd365.venuesound.item.WiredMicItem WIRED_MIC = new dev.tonyd365.venuesound.item.WiredMicItem(new Item.Properties().stacksTo(1));
 
     public static BlockEntityType<ReceiverBlockEntity> RECEIVER_BE;
@@ -150,6 +151,7 @@ public final class Registration {
             EXTRA_CABLE_ITEMS.add(item);
         }
         Registry.register(BuiltInRegistries.ITEM, VenueSound.id("wired_mic"), WIRED_MIC);
+        Registry.register(BuiltInRegistries.ITEM, VenueSound.id("line_label"), LINE_LABEL);
 
         RECEIVER_BE = be("receiver", FabricBlockEntityTypeBuilder.create(ReceiverBlockEntity::new, RECEIVER).build());
         SIMPLE_NODE_BE = be("simple_node", FabricBlockEntityTypeBuilder.create(SimpleNodeBlockEntity::new, OUTLET, STAND_MIC, GOOSENECK_MIC, CHOIR_MIC, STAGE_BOX, STAGE_BOX_16).build());
@@ -193,6 +195,7 @@ public final class Registration {
                             output.accept(FLOWN_ARRAY);
                             output.accept(TRUSS_POINT);
                             output.accept(CABLE_CLIP);
+                            output.accept(LINE_LABEL);
                             output.accept(OUTLET);
                             output.accept(MIXER);
                             output.accept(MIXER24);

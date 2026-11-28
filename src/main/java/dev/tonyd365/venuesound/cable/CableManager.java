@@ -271,6 +271,13 @@ public final class CableManager extends SavedData {
         if (c.holder != null) {
             c.holder = null;
         }
+        // labels come off with it (outside creative they drop as items)
+        if (!player.getAbilities().instabuild) {
+            for (Cable.Label l : c.labels) {
+                player.getInventory().placeItemBackInInventory(new ItemStack(dev.tonyd365.venuesound.Registration.LINE_LABEL));
+            }
+        }
+        c.labels.clear();
         cables.remove(c.id);
         topology = true;
         setDirty();
@@ -325,6 +332,56 @@ public final class CableManager extends SavedData {
     }
 
     /** Right-click on a cable: pick up the head or the point of the cable clicked (sneak: coil up the whole cable). */
+    /** A cable with an end plugged into {@code device} (self-test). */
+    @org.jetbrains.annotations.Nullable
+    public Cable cableAt(net.minecraft.core.BlockPos device) {
+        for (Cable c : cables.values()) {
+            for (Cable.End e : c.ends) {
+                if (device.equals(e.device)) {
+                    return c;
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Clips the Line Label in the main hand onto a cable (one item per label). */
+    public void addLabel(ServerPlayer player, int id, int node, String text) {
+        Cable c = cables.get(id);
+        ItemStack stack = player.getMainHandItem();
+        if (c == null || !(stack.getItem() instanceof dev.tonyd365.venuesound.item.LineLabelItem)
+                || player.position().distanceTo(c.nodes[Math.max(0, Math.min(c.last(), node))]) > 8) {
+            return;
+        }
+        String t = text.strip();
+        if (t.isEmpty()) {
+            return;
+        }
+        if (t.length() > 32) {
+            t = t.substring(0, 32);
+        }
+        c.labels.add(new Cable.Label(Math.max(0, Math.min(c.last(), node)), t));
+        if (!player.getAbilities().instabuild) {
+            stack.shrink(1);
+        }
+        changed(c);
+    }
+
+    /** Takes a Line Label off a cable; outside creative it drops as an item. */
+    public void removeLabel(ServerPlayer player, int id, int index) {
+        Cable c = cables.get(id);
+        if (c == null || index < 0 || index >= c.labels.size()) {
+            return;
+        }
+        Cable.Label l = c.labels.remove(index);
+        Vec3 at = c.nodes[Math.max(0, Math.min(c.last(), l.node()))];
+        if (!player.getAbilities().instabuild) {
+            ItemStack drop = new ItemStack(dev.tonyd365.venuesound.Registration.LINE_LABEL);
+            level.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(level, at.x, at.y + 0.2, at.z, drop));
+        }
+        changed(c);
+    }
+
     public void grab(ServerPlayer player, int id, int node, boolean sneak) {
         Cable c = cables.get(id);
         if (c == null || node < 0 || node > c.last() || !near(player, c.nodes[node])) {

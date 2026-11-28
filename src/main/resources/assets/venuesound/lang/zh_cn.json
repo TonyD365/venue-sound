@@ -167,5 +167,10 @@
   "message.venuesound.bundle_tails_long": "分线比线缆还长：没有可以捆的主干了。",
   "message.venuesound.bundle_removed": "已拆下蛇缆：%s 根线重新散开，仍保持原来的连接。",
   "message.venuesound.bundle_none": "先手持蛇缆点击一根线缆来开始捆扎。",
-  "message.venuesound.bundle_tails": "分线长度：头端 %s 格，尾端 %s 格。"
+  "message.venuesound.bundle_tails": "分线长度：头端 %s 格，尾端 %s 格。",
+  "item.venuesound.line_label": "线缆标签",
+  "tooltip.venuesound.line_label": "右键线缆的任意位置贴上标签",
+  "tooltip.venuesound.line_label2": "潜行 + 右键标签两次即可取下",
+  "screen.venuesound.line_label": "标签文字",
+  "message.venuesound.label_again": "再潜行右键一次即可取下标签"
 }
