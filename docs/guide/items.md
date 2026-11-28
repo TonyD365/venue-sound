@@ -1164,7 +1164,13 @@ N N N
 
 N = Iron Nugget, R = Redstone Dust.
 
-**Placing**: right-click a wall and the plate sits on that wall, facing out of it. Placed on a
+**Placing**: right-click a wall and the plate sits on that wall, facing out of it. It digs a hole
+through the wall block behind it (the block drops in survival), so each socket S1-S4 also has a
+**rear** socket (S1 rear ... S4 rear) on the back of the plate, on the same line. Run the link
+between two outlets behind the wall, from rear socket to rear socket.
+
+<img src="../images/outlets-rear.jpg" alt="The link cable behind the wall" width="480">
+ Placed on a
 floor or ceiling, it faces you.
 
 **Sockets** (on the plate):
