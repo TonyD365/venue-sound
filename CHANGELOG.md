@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0 (unreleased)
+## 1.0.0 (2026-11-28)
 
 The first public version.
 
