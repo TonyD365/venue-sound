@@ -86,8 +86,19 @@ const lastSent = {};
 let current = null, layoutKey = "";
 
 // ---------------------------------------------------------------- formatting
-const dbFader = v => { const g = v * 2; return g <= 0.001 ? "−∞ dB" : (20 * Math.log10(g)).toFixed(1) + " dB"; };
-const dbGain = v => dbFader(v);
+// fader law, as in the game (MixerLayout.faderGain): 0 dB at 3/4 of the travel, +6 dB at the top
+const TAPER_POS = [0.0625, 0.25, 0.5, 0.75, 1], TAPER_DB = [-60, -30, -10, 0, 6];
+const faderDb = p => {
+  if (p <= 0.001) return -Infinity;
+  if (p < TAPER_POS[0]) return 20 * Math.log10(Math.pow(10, -3) * p / TAPER_POS[0]);
+  for (let i = 1; i < TAPER_POS.length; i++) if (p <= TAPER_POS[i]) {
+    const t = (p - TAPER_POS[i - 1]) / (TAPER_POS[i] - TAPER_POS[i - 1]);
+    return TAPER_DB[i - 1] + t * (TAPER_DB[i] - TAPER_DB[i - 1]);
+  }
+  return 6;
+};
+const dbFader = v => { const d = faderDb(v); return d === -Infinity ? "−∞ dB" : (d > 0 ? "+" : "") + d.toFixed(1) + " dB"; };
+const dbGain = v => { const g = v * 2; return g <= 0.001 ? "−∞ dB" : (20 * Math.log10(g)).toFixed(1) + " dB"; };
 const dbEq = v => { const d = Math.round(-12 + 24 * v); return (d > 0 ? "+" : "") + d + " dB"; };
 const pct = v => Math.round(v * 100) + "%";
 const pan = v => { const p = Math.round((v - 0.5) * 200); return Math.abs(p) < 3 ? "C" : (p < 0 ? "L" + -p : "R" + p); };
@@ -140,7 +151,7 @@ function fader(parent, cls, address) {
   const c = { address, el, db, kind: "fader" };
   controls.push(c);
   const pos = v => { const h = el.clientHeight - 24; return 12 + (1 - v) * h; };
-  c.place = v => { el.querySelector(".cap").style.top = pos(v) + "px"; el.querySelector(".zero").style.top = pos(0.5) + "px"; db.textContent = dbFader(v); };
+  c.place = v => { el.querySelector(".cap").style.top = pos(v) + "px"; el.querySelector(".zero").style.top = pos(0.75) + "px"; db.textContent = dbFader(v); };
   let y0 = 0, v0 = 0, lastTap = 0;
   el.addEventListener("pointerdown", e => {
     el.setPointerCapture(e.pointerId); y0 = e.clientY; v0 = c.value ?? 0.5;

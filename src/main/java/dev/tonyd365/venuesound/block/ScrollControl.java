@@ -60,7 +60,13 @@ public final class ScrollControl {
             if (c == null) {
                 return;
             }
-            double step = c.kind() == MixerLayout.Kind.FADER ? 0.1 : c.step();
+            if (c.kind() == MixerLayout.Kind.FADER) {
+                // a wheel notch moves the fader cap the same distance anywhere on its travel
+                double pos = Math.round(MixerLayout.faderPos(m.get(c.param())) * 40 + dir) / 40.0;
+                m.set(c.param(), (float) Math.min(2.0, MixerLayout.faderGain(pos)));
+                return;
+            }
+            double step = c.step();
             double next = Math.round((m.get(c.param()) + dir * step) / step) * step;
             double min = c.kind() == MixerLayout.Kind.FADER ? 0 : c.min(), max = c.kind() == MixerLayout.Kind.FADER ? 2 : c.max();
             m.set(c.param(), (float) Math.max(min, Math.min(max, next)));

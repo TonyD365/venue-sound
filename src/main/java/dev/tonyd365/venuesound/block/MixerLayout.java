@@ -78,6 +78,56 @@ public final class MixerLayout {
         return ch + "/" + (ch + 1) + (i == usbStrip ? " USB" : "");
     }
 
+    /** Fader position of unity gain (0 dB): three quarters up, as on a real console. */
+    public static final double UNITY = 0.75;
+    /** Positions and dB of the taper's corners, bottom to top (like a real console's fader law). */
+    private static final double[] TAPER_POS = {0.0625, 0.25, 0.5, UNITY, 1.0};
+    private static final double[] TAPER_DB = {-60, -30, -10, 0, 6};
+    /** dB marks printed beside each fader. */
+    public static final double[] SCALE_DB = {6, 0, -5, -10, -20, -30, -40, -60};
+
+    /**
+     * A fader position (0 bottom, 1 top) as a level (the setting's value, linear gain 0-2): 0 dB
+     * at {@link #UNITY}, +6 dB at the top, then -10, -30, -60 dB further down and off at the bottom.
+     */
+    public static double faderGain(double pos) {
+        pos = Math.max(0, Math.min(1, pos));
+        if (pos < TAPER_POS[0]) {
+            return Math.pow(10, TAPER_DB[0] / 20) * pos / TAPER_POS[0];
+        }
+        for (int i = 1; i < TAPER_POS.length; i++) {
+            if (pos <= TAPER_POS[i]) {
+                double t = (pos - TAPER_POS[i - 1]) / (TAPER_POS[i] - TAPER_POS[i - 1]);
+                return Math.pow(10, (TAPER_DB[i - 1] + t * (TAPER_DB[i] - TAPER_DB[i - 1])) / 20);
+            }
+        }
+        return 2.0;
+    }
+
+    /** The fader position (0-1) of a level; the inverse of {@link #faderGain}. */
+    public static double faderPos(double gain) {
+        if (gain <= 0) {
+            return 0;
+        }
+        double low = Math.pow(10, TAPER_DB[0] / 20);
+        if (gain < low) {
+            return gain / low * TAPER_POS[0];
+        }
+        double db = 20 * Math.log10(gain);
+        for (int i = 1; i < TAPER_POS.length; i++) {
+            if (db <= TAPER_DB[i]) {
+                double t = (db - TAPER_DB[i - 1]) / (TAPER_DB[i] - TAPER_DB[i - 1]);
+                return TAPER_POS[i - 1] + t * (TAPER_POS[i] - TAPER_POS[i - 1]);
+            }
+        }
+        return 1;
+    }
+
+    /** Fader position of a dB mark. */
+    public static double dbPos(double db) {
+        return faderPos(Math.pow(10, db / 20));
+    }
+
     public static double faderDepth(double value01) {
         return FADER_MIN + value01 * (FADER_MAX - FADER_MIN);
     }
@@ -194,10 +244,10 @@ public final class MixerLayout {
         return switch (c.kind()) {
             case FADER -> {
                 double v = faderValue(depth);
-                if (Math.abs(v - 0.5) < 0.03) {
-                    v = 0.5; // the 0 dB mark
+                if (Math.abs(v - UNITY) < 0.03) {
+                    v = UNITY; // the 0 dB mark
                 }
-                yield (float) (v * 2.0);
+                yield (float) Math.min(2.0, faderGain(v));
             }
             case KNOB -> {
                 double next = current + (u < c.u() ? -c.step() : c.step());
