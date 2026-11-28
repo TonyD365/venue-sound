@@ -122,25 +122,23 @@ public final class Cable {
             count = 2;
             segment = 0.24;
         } else {
-            count = Math.max(8, Math.min(128, (int) Math.ceil(type.length / 0.5)));
+            count = Math.max(8, Math.min(128, (int) Math.ceil(type.length / 0.75)));
             segment = type.length / (count - 1);
         }
         nodes = new Vec3[count];
         previous = new Vec3[count];
         pins = new Vec3[count];
-        // lay it out as a flat coil around the start, the way a cable comes off a shoulder
+        // lay the slack out in loose S-curves in front of the start
         Vec3 dir = lay.lengthSqr() < 1e-6 ? new Vec3(1, 0, 0) : lay.normalize();
-        double radius = 0.32;
-        double angle = 0;
         for (int i = 0; i < count; i++) {
             Vec3 p;
             if (type.adapter()) {
                 p = start.add(dir.scale(segment * i));
             } else {
-                // a short lead out of the plug, then loops
-                double h = 0.02 + 0.012 * (i / 6.0);
-                p = start.add(Math.cos(angle) * radius - radius, h, Math.sin(angle) * radius);
-                angle += segment / radius;
+                // gentle S-curves away from the plug, never crossing itself
+                Vec3 side = new Vec3(-dir.z, 0, dir.x);
+                double along = segment * i * 0.55;
+                p = start.add(dir.scale(along)).add(side.scale(Math.sin(along * 1.4) * 0.45)).add(0, 0.02, 0);
             }
             nodes[i] = p;
             previous[i] = p;
@@ -220,11 +218,11 @@ public final class Cable {
         double moved = 0;
         for (int i = 0; i < n; i++) {
             Vec3 p = nodes[i];
-            Vec3 v = p.subtract(previous[i]).scale(0.96);
+            Vec3 v = p.subtract(previous[i]).scale(0.9);
             previous[i] = p;
             if (resting(level, p)) {
                 // friction: a cable on the floor doesn't slide on by itself
-                v = new Vec3(v.x * 0.35, v.y, v.z * 0.35);
+                v = new Vec3(v.x * 0.15, v.y, v.z * 0.15);
             }
             nodes[i] = p.add(v).subtract(0, GRAVITY, 0);
         }
@@ -235,6 +233,9 @@ public final class Cable {
             }
             for (int i = n - 2; i >= 0; i--) {
                 relax(i, i + 1, lead, joined0, joined1);
+            }
+            for (int i = 0; i + 2 < n; i++) {
+                bend(i, i + 2, lead, joined0, joined1);
             }
         }
         pinAll(lead, joined0, joined1);
@@ -259,6 +260,29 @@ public final class Cable {
             } else if (lead[i] != null) {
                 nodes[i] = lead[i];
             }
+        }
+    }
+
+    /** Bending stiffness: two nodes one apart stay at least 1.6 segments apart (a bend of about 70 degrees at most). */
+    private void bend(int a, int b, Vec3[] lead, Vec3 j0, Vec3 j1) {
+        Vec3 d = nodes[b].subtract(nodes[a]);
+        double len = d.length(), min = segment * 1.6;
+        if (len >= min || len < 1e-9) {
+            return;
+        }
+        boolean fa = forced(a, j0, j1) != null || lead[a] != null;
+        boolean fb = forced(b, j0, j1) != null || lead[b] != null;
+        if (fa && fb) {
+            return;
+        }
+        Vec3 corr = d.scale((min - len) / len * 0.5);
+        if (fa) {
+            nodes[b] = nodes[b].add(corr);
+        } else if (fb) {
+            nodes[a] = nodes[a].subtract(corr);
+        } else {
+            nodes[a] = nodes[a].subtract(corr.scale(0.5));
+            nodes[b] = nodes[b].add(corr.scale(0.5));
         }
     }
 

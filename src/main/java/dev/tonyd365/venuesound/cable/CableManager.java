@@ -974,6 +974,25 @@ public final class CableManager extends SavedData {
             double a = i * c.segment / r;
             c.nodes[i] = plug.add(Math.cos(a) * r, 0.05, Math.sin(a) * r);
         }
+        // let go and let it settle: bending stiffness should open the loops, nothing left crossing
+        c.holder = null;
+        for (int t = 0; t < 200; t++) {
+            c.step(level, null, null);
+        }
+        int crossings = 0;
+        for (int i = 0; i <= c.last(); i++) {
+            for (int j = i + 4; j <= c.last(); j++) {
+                if (c.nodes[i].distanceTo(c.nodes[j]) < c.segment * 0.5) {
+                    crossings++;
+                }
+            }
+        }
+        VenueSound.LOGGER.info("selftest: cable settled after circles, crossings={}", crossings);
+        c.holder = player.getUUID();
+        for (int i = 0; i <= c.last(); i++) {
+            double a = i * c.segment / r;
+            c.nodes[i] = plug.add(Math.cos(a) * r, 0.05, Math.sin(a) * r);
+        }
         boolean heldWhileLooped = false;
         for (int t = 0; t < 10; t++) {
             c.strain = 0;
