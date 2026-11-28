@@ -15,6 +15,7 @@
 <p align="center">
   <a href="https://github.com/TonyD365/venue-sound/releases/latest"><b>⬇️ Download</b></a> ·
   <a href="https://tonyd365.github.io/venue-sound/">Website</a> ·
+  <a href="https://tonyd365.github.io/venue-sound/wiki/">Wiki</a> ·
   <a href="docs/guide/README.md">User guide</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#the-devices">Devices</a> ·

@@ -9,7 +9,8 @@ on:
     branches: [main]
     paths:
       - "site/**"
-      - "docs/images/**"
+      - "docs/**"
+      - "scripts/build_wiki_site.py"
       - "src/main/resources/assets/venuesound/icon.png"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
@@ -39,7 +40,16 @@ jobs:
           mkdir -p _site/images
           cp -R site/. _site/
           cp docs/images/*.png docs/images/*.jpg _site/images/
+          cp docs/images/*.gif _site/images/ 2>/dev/null || true
+          cp -R docs/images/items _site/images/items
           cp src/main/resources/assets/venuesound/icon.png _site/images/icon.png
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.13"
+      - name: Render the wiki from docs/guide
+        run: |
+          pip install markdown==3.7
+          python scripts/build_wiki_site.py _site
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
