@@ -173,5 +173,7 @@
   "tooltip.venuesound.line_label2": "Sneak + right-click a label twice to take it off",
   "screen.venuesound.line_label": "Label text",
   "message.venuesound.label_again": "Sneak + right-click again to take the label off",
-  "screen.venuesound.label_colour": "Colour:"
+  "screen.venuesound.label_colour": "Colour:",
+  "message.venuesound.adventure_cables": "Cables are locked in adventure mode (game rule venuesoundAdventureCables).",
+  "gamerule.venuesoundAdventureCables": "Adventure players can use VenueSound cables"
 }

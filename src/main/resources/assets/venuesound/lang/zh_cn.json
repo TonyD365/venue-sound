@@ -173,5 +173,7 @@
   "tooltip.venuesound.line_label2": "潜行 + 右键标签两次即可取下",
   "screen.venuesound.line_label": "标签文字",
   "message.venuesound.label_again": "再潜行右键一次即可取下标签",
-  "screen.venuesound.label_colour": "颜色："
+  "screen.venuesound.label_colour": "颜色：",
+  "message.venuesound.adventure_cables": "冒险模式下不能动线缆（游戏规则 venuesoundAdventureCables）。",
+  "gamerule.venuesoundAdventureCables": "冒险模式玩家可以使用 VenueSound 线缆"
 }

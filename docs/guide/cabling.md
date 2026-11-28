@@ -216,3 +216,19 @@ compressor: plug condenser mics into the console directly, or through stage boxe
 - **DI box**: converts a line source for a mic input.
 - **Cable reel**: a long XLR cable.
 - **Adapters and extensions**: see [joining cables](#joining-cables-extensions-and-adapters).
+
+## Adventure mode
+
+Whether players in **adventure mode** may touch cables is up to the server, through a game rule:
+
+```
+/gamerule venuesoundAdventureCables true
+```
+
+| `venuesoundAdventureCables` | Adventure players can |
+|---|---|
+| `false` (default) | use the device panels (consoles, amplifiers, receivers...), but not lay, plug, unplug, drag, coil or label cables |
+| `true` | do everything with cables a survival player can, including laying new ones |
+
+Survival and creative players are not affected, and panels always work in adventure mode. Use the
+default to let visitors run a show without rewiring the venue.

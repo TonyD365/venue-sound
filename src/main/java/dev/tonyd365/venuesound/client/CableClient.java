@@ -349,6 +349,21 @@ public final class CableClient {
         }
         Hit h = pick(mc, -1, -1);
         if (h == null) {
+            // adventure mode: vanilla won't use the cable item on a block, so ask the server directly
+            // (it checks the venuesoundAdventureCables game rule)
+            if (mc.gameMode != null && mc.gameMode.getPlayerMode() == net.minecraft.world.level.GameType.ADVENTURE
+                    && mc.player.getMainHandItem().getItem() instanceof AudioCableItem && !mc.player.isShiftKeyDown()
+                    && mc.hitResult instanceof BlockHitResult bh && bh.getType() == HitResult.Type.BLOCK) {
+                FriendlyByteBuf buf = PacketByteBufs.create();
+                buf.writeBlockPos(bh.getBlockPos());
+                buf.writeEnum(bh.getDirection());
+                buf.writeDouble(bh.getLocation().x);
+                buf.writeDouble(bh.getLocation().y);
+                buf.writeDouble(bh.getLocation().z);
+                ClientNet.send(CablePackets.CREATE, buf);
+                mc.player.swing(InteractionHand.MAIN_HAND);
+                return true;
+            }
             return false;
         }
         if (!mc.player.isShiftKeyDown() && mc.player.getMainHandItem().getItem() instanceof dev.tonyd365.venuesound.item.LineLabelItem) {

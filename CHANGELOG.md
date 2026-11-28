@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Adventure mode and cables**: new game rule `venuesoundAdventureCables` (off by default).
+  Off: adventure players can use device panels but can't lay, plug, unplug, move, coil or label
+  cables. On: they can do everything with cables, including laying new ones.
+
 - **VS-24: eight AUX mixes**: every strip on the big console has AUX 1–8 send knobs (pre-fader),
   the master section has an AUX master knob for each, and the rear has AUX OUT 1–8, so each
   performer can get their own wedge or in-ear mix. The VS-12 keeps AUX 1/2.
