@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.3 (2026-11-28)
 
 - **Cables lie tidy**: rope physics adds bending stiffness, so tight loops and knots can't form,
   plus stronger damping and floor friction, so a cable comes to rest quickly. New cables lie in
