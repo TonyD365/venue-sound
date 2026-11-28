@@ -91,6 +91,11 @@ public final class Registration {
     public static final AudioCableItem SNAKE_CABLE = new AudioCableItem(new Item.Properties().stacksTo(1));
     public static final AudioCableItem CABLE_REEL = new AudioCableItem(new Item.Properties().stacksTo(1));
     public static final AudioCableItem AUDIO_CABLE = new AudioCableItem(new Item.Properties().stacksTo(1));
+    /** Extensions and adapters (ids from CableType), in creative-tab order. */
+    public static final String[] EXTRA_CABLES = {"trs_extension", "xlr_extension", "adapter_xlr_trs", "adapter_trs_xlr", "adapter_xlr_mm",
+            "adapter_xlr_ff", "adapter_speakon_trs", "adapter_trs_speakon", "speakon_coupler"};
+    public static final java.util.List<AudioCableItem> EXTRA_CABLE_ITEMS = new java.util.ArrayList<>();
+    public static final dev.tonyd365.venuesound.item.WiredMicItem WIRED_MIC = new dev.tonyd365.venuesound.item.WiredMicItem(new Item.Properties().stacksTo(1));
 
     public static BlockEntityType<ReceiverBlockEntity> RECEIVER_BE;
     public static BlockEntityType<SimpleNodeBlockEntity> SIMPLE_NODE_BE;
@@ -139,6 +144,12 @@ public final class Registration {
 
         Registry.register(BuiltInRegistries.ITEM, VenueSound.id("wireless_mic"), WIRELESS_MIC);
         Registry.register(BuiltInRegistries.ITEM, VenueSound.id("audio_cable"), AUDIO_CABLE);
+        for (String id : EXTRA_CABLES) {
+            AudioCableItem item = new AudioCableItem(new Item.Properties().stacksTo(id.startsWith("adapter") || id.endsWith("coupler") ? 16 : 1));
+            Registry.register(BuiltInRegistries.ITEM, VenueSound.id(id), item);
+            EXTRA_CABLE_ITEMS.add(item);
+        }
+        Registry.register(BuiltInRegistries.ITEM, VenueSound.id("wired_mic"), WIRED_MIC);
 
         RECEIVER_BE = be("receiver", FabricBlockEntityTypeBuilder.create(ReceiverBlockEntity::new, RECEIVER).build());
         SIMPLE_NODE_BE = be("simple_node", FabricBlockEntityTypeBuilder.create(SimpleNodeBlockEntity::new, OUTLET, STAND_MIC, GOOSENECK_MIC, CHOIR_MIC, STAGE_BOX, STAGE_BOX_16).build());
@@ -165,6 +176,8 @@ public final class Registration {
                             output.accept(SPEAKER_CABLE);
                             output.accept(SNAKE_CABLE);
                             output.accept(CABLE_REEL);
+                            EXTRA_CABLE_ITEMS.forEach(output::accept);
+                            output.accept(WIRED_MIC);
                             output.accept(STAGE_BOX);
                             output.accept(STAGE_BOX_16);
                             output.accept(VIDEO_CAPTURE);

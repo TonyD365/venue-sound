@@ -39,6 +39,9 @@ public class CableRenderer<T extends AudioNodeBlockEntity> implements BlockEntit
         Matrix4f m = pose.last().pose();
         Vec3 base = Vec3.atLowerCornerOf(origin);
         for (AudioNodeBlockEntity.Link link : be.getLinks()) {
+            if (link.physical()) {
+                continue; // a physical cable draws itself (CableClient)
+            }
             java.util.List<Vec3> points = new java.util.ArrayList<>();
             points.add(socket(level, origin, be.deviceKey(), PortLayout.Dir.OUT, link.fromPort()));
             for (BlockPos clip : link.via()) {
@@ -118,7 +121,7 @@ public class CableRenderer<T extends AudioNodeBlockEntity> implements BlockEntit
         vertex(vc, m, p1.subtract(off), shade);
     }
 
-    private static void vertex(VertexConsumer vc, Matrix4f m, Vec3 p, int rgb) {
+    public static void vertex(VertexConsumer vc, Matrix4f m, Vec3 p, int rgb) {
         //? if >=1.21 {
         /*vc.addVertex(m, (float) p.x, (float) p.y, (float) p.z).setColor((rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF, 255);
         *///?} else

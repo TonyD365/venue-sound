@@ -25,6 +25,7 @@ How to read this page:
   [Stand Microphone](#stand-microphone) ·
   [Gooseneck Podium Mic](#gooseneck-podium-mic) ·
   [Hanging Choir Mic](#hanging-choir-mic) ·
+  [Wired Condenser Microphone](#wired-condenser-microphone) ·
   [Media Deck](#media-deck) ·
   [Video Capture](#video-capture)
 - [Mixing](#mixing):
@@ -58,6 +59,9 @@ How to read this page:
   [Speaker Cable](#speaker-cable) ·
   [Multicore Snake](#multicore-snake) ·
   [Cable Reel](#cable-reel) ·
+  [TRS Extension](#trs-extension-cable) ·
+  [XLR Extension](#xlr-extension-cable) ·
+  [Adapters](#adapters-and-couplers) ·
   [Cable Clip](#cable-clip) ·
   [Wall Outlet](#wall-outlet) ·
   [Stage Box 8 ch](#stage-box-8-ch) ·
@@ -257,6 +261,28 @@ walk through it. No controls.
 
 **Hookups**: [XLR Mic Cable](#xlr-mic-cable), usually along [cable clips](#cable-clip) on the
 ceiling, to a console IN.
+
+### Wired Condenser Microphone
+
+<img src="../images/items/wired_mic-icon.png" alt="Wired Condenser Microphone icon" width="64">
+
+A handheld condenser mic on a cable. Drag the **female** end of an XLR cable, hold the mic in
+your main hand and right-click to plug the cable into it; plug the other end into a console IN
+(directly or through extensions, stage boxes and outlets) and turn on **+48V** there.
+
+Everyone sees the mic in your hand wherever you are, with its cable running to where it's
+plugged in, and your voice goes down the cable like a wireless mic's. Without +48V, or with a
+TRS adapter in the chain, it is silent. Dropping the mic unplugs it.
+
+**Recipe** (1 mic):
+
+```
+. . G
+. R .
+X . .
+```
+
+G = Iron Bars, R = Redstone Dust, X = XLR Mic Cable.
 
 ### Media Deck
 
@@ -920,27 +946,32 @@ plugs into a socket that takes its plug: see [connectors](cabling.md#connectors)
 
 ### How every cable works
 
-1. Right-click an **OUT** socket with the cable. One end plugs in and the cable runs to your hand.
-2. Optionally right-click [cable clips](#cable-clip) one after another to run the cable along
-   them.
-3. Right-click an **IN** socket to plug in the other end.
+1. Right-click a socket, or any block face, with the cable. That end goes in (or lies there).
+2. You drag the other end by its head; the rest pays out from a coil as you walk.
+3. Right-click a socket to plug it in, a surface to lay it, another cable's head to join them,
+   or the air to let go.
 
 | Action | Does |
 |---|---|
-| Sneak + right-click a socket | Unplugs the cable there, from either end: its OUT or its IN socket. See [unplugging](cabling.md#unplugging) |
-| Sneak + right-click the air | Drops the end you are holding |
+| Right-click a head (any hand) | Pulls it out and you drag it |
+| Right-click along the cable | Grabs it there and you drag it |
+| Sneak + right-click the cable | Coils the whole cable up |
 
-A cable is not used up: one cable item makes as many runs as you like. The length limit is per
-run (socket to clip, clip to clip, clip to socket). A cable that would go through a wall is
-refused: route it along clips.
+Survival: one item makes one cable and comes back when you coil it up. Creative: unlimited.
+Cables are ropes with real physics: slack lies still, taut cable drags along, and a taut cable
+plugged in at the far end stops you. A male end joins a female end of the same connector. See
+[cabling](cabling.md#laying-a-cable).
 
-| Cable | Carries | Per run | Colour |
+| Cable | Ends | Length | Colour |
 |---|---|---|---|
-| [Audio Cable](#audio-cable) | TRS plug: TRS and combo sockets | 64 blocks | Black |
-| [XLR Mic Cable](#xlr-mic-cable) | XLR plug: XLR and combo sockets | 96 blocks | Dark blue |
-| [Speaker Cable](#speaker-cable) | Speakon plug: amplifier OUT to speaker INPUT (wall outlets allowed in between) | 96 blocks | Orange |
-| [Multicore Snake](#multicore-snake) | Multipin: a stage box's SNAKE socket to console inputs (or a wall outlet) | 128 blocks | Thick black |
-| [Cable Reel](#cable-reel) | XLR plug: XLR and combo sockets | 128 blocks | Yellow |
+| [Audio Cable](#audio-cable) | TRS plug → TRS plug | 24 blocks | Black |
+| [XLR Mic Cable](#xlr-mic-cable) | XLR female → XLR male | 32 blocks | Dark blue |
+| [Speaker Cable](#speaker-cable) | Speakon → Speakon: amplifier OUT to speaker INPUT | 32 blocks | Orange |
+| [Multicore Snake](#multicore-snake) | Multipin: a stage box's SNAKE socket to console inputs | 48 blocks | Thick black |
+| [Cable Reel](#cable-reel) | XLR female → XLR male | 64 blocks | Yellow |
+| [TRS Extension](#trs-extension-cable) | TRS jack → TRS plug | 12 blocks | Grey |
+| [XLR Extension](#xlr-extension-cable) | XLR female → XLR male | 8 blocks | Light blue |
+| [Adapters](#adapters-and-couplers) | XLR↔TRS, XLR M-M / F-F, Speakon↔TRS, Speakon coupler | rigid | |
 
 ### Audio Cable
 
@@ -958,7 +989,7 @@ S . .
 
 S = String, R = Redstone Dust.
 
-64 blocks per run, drawn black.
+24 blocks long, drawn black.
 
 ### XLR Mic Cable
 
@@ -977,7 +1008,7 @@ and amplifiers. It cannot start at an amplifier's outputs: use speaker cable the
 
 W = Black Wool, R = Redstone Dust. (Any column works.)
 
-96 blocks per run, drawn dark blue.
+32 blocks long, drawn dark blue.
 
 ### Speaker Cable
 
@@ -996,7 +1027,7 @@ INPUT; [Wall Outlets](#wall-outlet) in between are allowed.
 
 W = Black Wool, C = Redstone Comparator. (Any column works.)
 
-96 blocks per run, drawn orange.
+32 blocks long, drawn orange.
 
 ### Multicore Snake
 
@@ -1015,7 +1046,7 @@ W W W
 
 W = Black Wool, R = Redstone Dust, C = Redstone Comparator.
 
-128 blocks per run, drawn thick black. Plug the console end into **IN 1**: stage box CH 1 lands
+48 blocks long, drawn thick black. Plug the console end into **IN 1**: stage box CH 1 lands
 on IN 1, CH 2 on IN 2 and so on (the USB strip is skipped).
 
 ### Cable Reel
@@ -1034,7 +1065,47 @@ P W P
 
 P = any Planks, W = Black Wool, C = Redstone Comparator.
 
-128 blocks per run, drawn yellow.
+64 blocks long, drawn yellow.
+
+### TRS Extension Cable
+
+<img src="../images/items/trs_extension-icon.png" alt="TRS Extension Cable icon" width="64">
+
+A 1/4" TRS cable with a jack socket on one end and a plug on the other: plug an audio cable's
+plug into it to make the run longer.
+
+**Recipe** (2 cables, shapeless): Audio Cable + Iron Nugget.
+
+12 blocks long, drawn grey.
+
+### XLR Extension Cable
+
+<img src="../images/items/xlr_extension-icon.png" alt="XLR Extension Cable icon" width="64">
+
+A short XLR cable, female to male, for patching and for extending another XLR cable. Phantom
+power passes through it.
+
+**Recipe** (2 cables, shapeless): XLR Mic Cable + Iron Nugget.
+
+8 blocks long, drawn light blue.
+
+### Adapters and couplers
+
+<img src="../images/items/adapter_xlr_trs-icon.png" alt="Adapter icon" width="64"> <img src="../images/items/speakon_coupler-icon.png" alt="Speakon Coupler icon" width="64">
+
+Small rigid parts with a different end on each side. Right-click a socket, a surface or a
+cable's head with one to put it on; right-click it to drag it, sneak + right-click to pick it up.
+Signal goes straight through. Phantom power only passes XLR-to-XLR parts.
+
+| Adapter | Ends | Recipe |
+|---|---|---|
+| XLR → 1/4" TRS | XLR female → TRS plug | Iron Nugget, Redstone Dust, Black Dye in a row (2) |
+| 1/4" TRS → XLR | TRS jack → XLR male | XLR → TRS adapter (shapeless) |
+| XLR turnaround M-M | XLR male ↔ XLR male | Iron Nugget, Redstone Dust, Iron Nugget in a row (2) |
+| XLR turnaround F-F | XLR female ↔ XLR female | Iron Ingot, Redstone Dust, Iron Ingot in a row (2) |
+| Speakon → 1/4" TRS | Speakon → TRS plug | Blue Dye, Redstone Dust, Black Dye in a row (2) |
+| 1/4" TRS → Speakon | TRS jack → Speakon | Speakon → TRS adapter (shapeless) |
+| Speakon coupler | Speakon ↔ Speakon | Blue Dye, Redstone Dust, Blue Dye in a row (2) |
 
 ### Cable Clip
 

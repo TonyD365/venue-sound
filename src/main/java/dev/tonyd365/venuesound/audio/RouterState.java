@@ -12,7 +12,10 @@ public final class RouterState {
     }
 
     /** A cable leaving a device: into {@code target}, from our socket {@code fromPort} into its socket {@code toPort}. */
-    public record Out(DimPos target, int fromPort, int toPort) {
+    public record Out(DimPos target, int fromPort, int toPort, float gain) {
+        public Out(DimPos target, int fromPort, int toPort) {
+            this(target, fromPort, toPort, 1F);
+        }
     }
 
     /**

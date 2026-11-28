@@ -59,7 +59,7 @@ public final class SoundRouter {
             for (RouterState.Out o : node.outputs()) {
                 RouterState.Node target = nodes.get(o.target());
                 if (target != null) {
-                    edges.add(new SignalEngine.Edge<>(target, o.fromPort(), o.toPort()));
+                    edges.add(new SignalEngine.Edge<>(target, o.fromPort(), o.toPort(), o.gain()));
                 }
             }
             return edges;
@@ -102,6 +102,39 @@ public final class SoundRouter {
     };
 
     private SoundRouter() {
+    }
+
+    // ------------------------------------------------------------------ wired microphones
+
+    /** A wired mic a player carries, whose cable ends in input {@code toPort} of {@code target}. */
+    public record WiredMic(java.util.UUID player, DimPos target, int toPort, boolean phantom, float gain) {
+    }
+
+    private volatile Map<net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>, List<WiredMic>> wired = Map.of();
+
+    public List<WiredMic> wiredMics(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dim) {
+        return wired.getOrDefault(dim, List.of());
+    }
+
+    /** Replaces the wired mics of one dimension (server thread). */
+    public void setWiredMics(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dim, List<WiredMic> mics) {
+        List<WiredMic> old = wired.get(dim);
+        if ((old == null ? List.of() : old).equals(mics)) {
+            return;
+        }
+        Map<net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>, List<WiredMic>> next = new HashMap<>(wired);
+        next.put(dim, List.copyOf(mics));
+        wired = Map.copyOf(next);
+    }
+
+    /**
+     * Where a player's wired mic sits in the device graph: a position no block can have (y =
+     * -2048), stable per player, so a console remembers which input the mic is plugged into.
+     */
+    public static net.minecraft.core.BlockPos micPos(java.util.UUID player) {
+        int x = (int) (player.getMostSignificantBits() & 0xFFFFFF) - 0x800000;
+        int z = (int) (player.getLeastSignificantBits() & 0xFFFFFF) - 0x800000;
+        return new net.minecraft.core.BlockPos(x, -2048, z);
     }
 
     // ------------------------------------------------------------------ registry (server thread)
@@ -154,7 +187,7 @@ public final class SoundRouter {
     private void routeMicrophone(MicrophonePacketEvent event) {
         VoicechatServerApi api = VenueSoundVoicechatPlugin.serverApi();
         VoicechatConnection connection = event.getSenderConnection();
-        if (api == null || connection == null || nodes.isEmpty()) {
+        if (api == null || connection == null) {
             return;
         }
         if (!(connection.getPlayer().getPlayer() instanceof ServerPlayer player)) {
@@ -181,6 +214,14 @@ public final class SoundRouter {
                 sources.add(node);
             } else if (node.kind() == NodeKind.STAND_MIC && distSqr <= (node.range() > 0 ? node.range() * (double) node.range() : standSqr)) {
                 sources.add(node);
+            }
+        }
+        List<WiredMic> mine = wired.getOrDefault(player.level().dimension(), List.of());
+        for (WiredMic mic : mine) {
+            if (mic.player().equals(talker) && mic.phantom()) {
+                // a condenser on a cable: silent unless the console input it reaches has +48V on
+                sources.add(new RouterState.Node(new DimPos(player.level().dimension(), micPos(talker)), NodeKind.STAND_MIC,
+                        List.of(new RouterState.Out(mic.target(), 0, mic.toPort(), mic.gain())), 1, null, 0F, 0, 0.5D));
             }
         }
         if (sources.isEmpty()) {

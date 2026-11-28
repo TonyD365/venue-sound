@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "venuesound:adapter_speakon_trs"
+    }
+  ],
+  "result": {
+    "item": "venuesound:adapter_trs_speakon",
+    "count": 1
+  }
+}

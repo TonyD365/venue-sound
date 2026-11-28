@@ -1,33 +1,90 @@
 # Cabling
 
-## Plugging in
+## Laying a cable
 
-1. Right-click an **OUT** socket (red ring) with a cable: one end is plugged in, and the cable
-   runs to your hand.
-2. Optionally right-click **cable clips** to run it along walls, floors or ceilings. A clip
-   sticks to any side of any block (walls, glass, fences, trusses, slabs, devices), not to air.
-3. Right-click an **IN** socket (blue ring) to plug in the other end.
+Cables are real lengths of rope with a plug head on each end. Every head is drawn as the real
+connector: an XLR head is a silver barrel with a black boot, showing **pins** (male) or
+**holes** (female); TRS heads show the jack shaft, Speakon heads a blue locking ring. The band
+behind the barrel shows the state: **green** plugged in (or joined to another cable), **amber**
+laid on a surface, **red** loose.
 
-Sneak + right-click the air to drop the end you hold (before you plug it in).
+1. Right-click a **socket** with a cable item: the end that fits goes in. Or right-click **any
+   block face** (floor, wall, ceiling, truss): that end lies there.
+2. You now drag the other end. The rest of the cable starts as a coil at the first end and pays
+   out as you walk.
+3. Right-click a socket to plug the end in, a block face to lay it there, another cable's head to
+   join them, or the air to let go (it falls where it is).
 
-## Unplugging
+In creative mode one item lays any number of cables. In survival (and every other mode) **one
+item makes exactly one cable**: the item is used up, and you get it back when you coil the cable
+up.
 
-Hold any cable (audio, XLR, speaker cable, snake or reel), **sneak and right-click either end**
-of the cable you want to remove:
+## Dragging, unplugging and coiling up
 
-- at its **OUT** socket (where the signal leaves, e.g. a console's MAIN L), or
-- at its **IN** socket (where it arrives, e.g. an amplifier's IN A or a speaker's INPUT).
+| Action | Does |
+|---|---|
+| Right-click a **head** (empty hand or any item) | Pulls it out (of a socket, a mic or another cable) and you drag it |
+| Right-click **anywhere along the cable** | Grabs the cable at that point and you drag it |
+| While dragging the middle, right-click a block face | Hangs the cable there, like a cable clip |
+| **Sneak** + right-click the cable or a head | Coils the whole cable up (the item comes back if one was used) |
 
-The whole cable disappears, clips and all, and a message above the hotbar says which socket was
-unplugged. The cable clips stay on the wall for the next run. Cables are never used up, so
-nothing is dropped. Point the crosshair at a socket first to check its name.
-Each run (socket to clip, clip to clip, clip to socket) reaches 64 to 128 blocks, depending on
-the cable (see below). Cables are not used up: one cable item makes any number of connections.
+## Rope physics
 
-## Walls and obstacles
+The server simulates every cable as a rope of fixed length (Verlet integration with segment
+constraints) and every player sees the same cable, eased smoothly between updates.
 
-Cables hang and rest on low obstacles (up to about one block, like a step or a ledge). A cable
-that would pass through a wall is refused: add a cable clip to route around it.
+- **Slack or coiled** cable lies still: pulling one end only moves the part near it, the far end
+  stays put. A cable on the floor doesn't slide on its own.
+- **Taut** cable passes the pull along its whole length, and drags a loose far end with it.
+- A taut cable whose far end is **plugged in** (or laid on a surface) **stops you**: you can't
+  walk further and a message says the cable is taut. We chose this over unplugging because a
+  real plug doesn't jump out when you lean on the cable. Only a hard yank (several blocks past the
+  cable's length at once: a teleport, a fall, an ender pearl) pulls the plug out.
+- Cables rest on blocks and on low obstacles, and go around walls rather than through them.
+
+## Joining cables, extensions and adapters
+
+A **male** end plugs into a **female** end of the **same connector** to make a longer cable: drag
+a head and right-click the other cable's head (or right-click a head with a cable item in your
+hand to put the new cable's matching end straight onto it). Signal, and phantom power, flow
+through the whole chain as if it were one cable.
+
+| Item | Ends | Length |
+|---|---|---|
+| XLR mic cable | XLR female → XLR male | 32 blocks |
+| XLR extension | XLR female → XLR male | 8 blocks |
+| Cable reel | XLR female → XLR male | 64 blocks |
+| Audio cable | TRS plug → TRS plug | 24 blocks |
+| TRS extension | TRS jack → TRS plug | 12 blocks |
+| Speaker cable | Speakon → Speakon | 32 blocks |
+| Multicore snake | Multipin female → multipin male | 48 blocks |
+| Adapter XLR → TRS | XLR female → TRS plug | adapter |
+| Adapter TRS → XLR | TRS jack → XLR male | adapter |
+| XLR turnaround M-M / F-F | XLR male-male / female-female | adapter |
+| Adapter Speakon → TRS, TRS → Speakon | Speakon ↔ TRS | adapter |
+| Speakon coupler | Speakon ↔ Speakon (joins two speaker cables) | adapter |
+
+Sockets have genders too: XLR **outputs** (mics, receivers, stage box channels, console MAIN)
+have male pins, so the cable's female end goes there; every input is female. TRS and Speakon
+sockets take plugs. An adapter is a small rigid part: right-click a socket, a surface or a
+cable's head with it to put it on.
+
+## Wired condenser microphone
+
+A handheld mic on a cable. Drag the **female** end of an XLR cable, hold the mic in your main hand
+and right-click: the cable plugs into the mic. Plug the other end (directly, or through
+extensions, stage boxes and outlets) into a console input and turn on that input's **+48V**.
+
+While you carry the mic, everyone sees it in your hand, wherever you go, with its cable running
+to where it's plugged in. Your voice goes down the cable the same way a wireless mic's does.
+It's a condenser: without +48V on the console input it is silent, and phantom power only travels
+over XLR, so a TRS adapter in the chain silences it. Drop the mic, or walk away from the cable
+too hard, and the cable comes out.
+
+## Older cables
+
+Cables from worlds before 0.3.0 still work and are drawn as before; sneak + right-click their
+socket with any cable item to unplug them.
 
 ## Connectors
 
@@ -57,25 +114,61 @@ takes its plug. Point the crosshair at a socket to see its name, connector and d
 
 ## Cable types
 
-Each cable has its plug on both ends, reaches its own distance per run and has its own colour in
-the world, so you can tell the lines apart.
-
-| Cable | Plug | Per run | Colour |
-|---|---|---|---|
-| Audio cable | TRS | 64 blocks | Black |
-| XLR mic cable | XLR | 96 blocks | Dark blue |
-| Speaker cable | Speakon | 96 blocks | Orange |
-| Multicore snake | Multipin; its fan-out goes into console inputs (or a wall outlet) | 128 blocks | Thick black |
-| Cable reel | XLR (a long XLR cable on a drum) | 128 blocks | Yellow |
+| Cable | Plug | Colour |
+|---|---|---|
+| Audio cable | TRS | Black |
+| XLR mic cable | XLR | Dark blue |
+| Speaker cable | Speakon | Orange |
+| Multicore snake | Multipin; its fan-out goes into console inputs (or a wall outlet) | Thick black |
+| Cable reel | XLR (a long XLR cable on a drum) | Yellow |
 
 A cable that doesn't fit is refused with a message naming the socket, its connector and the
 cable to use. Typical chain: mic or receiver **XLR** → console combo input; console **MAIN XLR** →
 amplifier combo input; amplifier **Speakon** OUT → speaker; console **AUX TRS** → in-ear
 transmitter or a wedge's amplifier.
 
+## Signal levels, balance and phantom power
+
+Every connection carries what the real one does, and a wrong combination behaves the way it
+would on a real stage.
+
+| Connector | Carries |
+|---|---|
+| XLR | Balanced mic or line level; +48V phantom power on pins 2 and 3 |
+| TRS (1/4") | Balanced line level (tip hot, ring cold), or an insert |
+| Speakon | Speaker level: the amplifier's power to a passive speaker, 2 wires, unbalanced |
+| Multipin | Every stage box channel, balanced, phantom passes |
+
+| Source | Level |
+|---|---|
+| Mics, wireless receiver, DI box OUT, stage box channels | Mic |
+| Media deck, video capture, console outputs, processors | Line |
+| Amplifier OUT | Speaker |
+
+| Input | Expects |
+|---|---|
+| Console combo input with an **XLR** plug | Mic (preamp) |
+| Console combo input with a **jack**, console stereo inputs | Line |
+| Amplifier, processor, DI, in-ear and intercom inputs | Line |
+| Passive speakers | Speaker |
+| Wall outlet, stage box snake | Passes on what it gets |
+
+| Connection | What happens |
+|---|---|
+| Matched level | Full level |
+| Mic level into a line input | About -26 dB: very quiet (use a mic input, or a DI) |
+| Line level into a mic preamp | About +12 dB: hot, clips unless you turn the channel gain down |
+| Mic or line level into a passive speaker | Almost nothing: it needs an amplifier |
+| Speaker level into a mic or line input | Refused: it would burn the input |
+| Unbalanced run (a Speakon ↔ TRS adapter in the chain) | Loses about 2 dB |
+| Condenser mic | Needs +48V, which only travels over XLR (and the snake): an XLR ↔ TRS adapter keeps the signal balanced but cuts phantom |
+
+A message on connecting tells you if the level is too low or too hot.
+
 ## Phantom power (+48V)
 
-Condenser microphones (the gooseneck podium mic and the hanging choir mic) need +48V phantom
+Condenser microphones (the gooseneck podium mic, the hanging choir mic and the wired condenser
+mic) need +48V phantom
 power from the console. Press **+48V** in the console's master section (next to the USB player
 buttons); without it they are silent. The stand mic is dynamic and works either way, and
 wireless receivers don't need it. Phantom power doesn't pass through processors such as a
@@ -86,4 +179,5 @@ compressor: plug condenser mics into the console directly, or through stage boxe
 - **Stage box (8/16 ch)**: plug mics into it on stage, run one snake to the console.
 - **Wall outlet**: four sockets, each in or out; chain outlets or split one signal.
 - **DI box**: converts a line source for a mic input.
-- **Cable reel**: carries cable.
+- **Cable reel**: a long XLR cable.
+- **Adapters and extensions**: see [joining cables](#joining-cables-extensions-and-adapters).

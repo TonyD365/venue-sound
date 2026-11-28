@@ -33,9 +33,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * Audio cable, plugged into the sockets on the devices: right-click an OUT socket, then an IN
- * socket. Sneak + right-click a socket to unplug the cable leaving it; sneak + right-click the
- * air to drop the held end.
+ * A cable, extension or adapter. Right-click a socket or any block face to lay one: that end goes
+ * in (or lies there) and you drag the other end by its head (see {@code CableManager}). Outside
+ * creative mode the item becomes the cable and comes back when the cable is coiled up.
  */
 public class AudioCableItem extends dev.tonyd365.venuesound.compat.ModItem {
 
@@ -149,25 +149,15 @@ public class AudioCableItem extends dev.tonyd365.venuesound.compat.ModItem {
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
         Player player = context.getPlayer();
-        if (level.getBlockState(context.getClickedPos()).getBlock() instanceof CableClipBlock) {
-            return level.isClientSide || player == null ? InteractionResult.SUCCESS
-                    : useClip(level, player, context.getItemInHand(), context.getClickedPos());
-        }
-        BlockPos clicked = devicePos(level, context.getClickedPos());
-        if (!(level.getBlockEntity(clicked) instanceof AudioNodeBlockEntity target)) {
-            return InteractionResult.PASS;
-        }
         if (level.isClientSide || player == null) {
             return InteractionResult.SUCCESS;
         }
         ItemStack stack = context.getItemInHand();
-        PortLayout.Port port = portAt(level, clicked, target.deviceKey(), context.getClickedFace(), context.getClickLocation());
-        if (port == null) {
-            say(player, Component.translatable("message.venuesound.cable_click_socket").withStyle(ChatFormatting.YELLOW));
-            return InteractionResult.SUCCESS;
-        }
-
-        if (player.isShiftKeyDown()) {
+        BlockPos clicked = devicePos(level, context.getClickedPos());
+        PortLayout.Port port = level.getBlockEntity(clicked) instanceof AudioNodeBlockEntity t
+                ? portAt(level, clicked, t.deviceKey(), context.getClickedFace(), context.getClickLocation()) : null;
+        if (player.isShiftKeyDown() && port != null && level.getBlockEntity(clicked) instanceof AudioNodeBlockEntity target) {
+            // older clip-routed cables (worlds from before physical cables): sneak-click a socket to unplug
             if (port.givesOut()) {
                 target.unplugPort(port.index());
             }
@@ -191,90 +181,10 @@ public class AudioCableItem extends dev.tonyd365.venuesound.compat.ModItem {
             return InteractionResult.SUCCESS;
         }
 
-        CompoundTag tag = StackData.read(stack);
-        boolean holding = tag.contains("From")
-                && level.dimension().location().toString().equals(Nbt.getString(tag, "FromDim"));
-        if (!holding) {
-            // First click: plug one end into an OUT socket.
-            if (!port.givesOut()) {
-                say(player, Component.translatable("message.venuesound.cable_start_out", port.label()).withStyle(ChatFormatting.YELLOW));
-            } else if (target.portInUse(port.index())) {
-                say(player, Component.translatable("message.venuesound.cable_port_busy", port.label()).withStyle(ChatFormatting.YELLOW));
-            } else if (!typeOf(stack).fits(PortLayout.connector(target.deviceKey(), port))) {
-                say(player, wrongPlug(port, PortLayout.connector(target.deviceKey(), port), typeOf(stack)));
-            } else {
-                StackData.edit(stack, t -> {
-                    t.putLong("From", clicked.asLong());
-                    t.putString("FromDim", level.dimension().location().toString());
-                    t.putInt("FromPort", port.index());
-                    t.putString("FromLabel", port.label());
-                });
-                say(player, Component.translatable("message.venuesound.cable_from_port", port.label()));
-                click(level, clicked);
-            }
-            return InteractionResult.SUCCESS;
+        if (level instanceof net.minecraft.server.level.ServerLevel sl && player instanceof net.minecraft.server.level.ServerPlayer sp) {
+            dev.tonyd365.venuesound.cable.CableManager.get(sl).create(sp, stack, cableType(), context.getClickedPos(), context.getClickedFace(),
+                    context.getClickLocation());
         }
-
-        // Second click: plug the other end into an IN socket.
-        BlockPos from = BlockPos.of(Nbt.getLong(tag, "From"));
-        int fromPort = Nbt.getInt(tag, "FromPort");
-        java.util.List<BlockPos> via = new java.util.ArrayList<>();
-        for (long v : Nbt.getLongArray(tag, "Via")) {
-            via.add(BlockPos.of(v));
-        }
-        net.minecraft.world.phys.Vec3 end = heldEnd(level, tag);
-        net.minecraft.world.phys.Vec3 into = socketWorld(level, clicked, target.deviceKey(), PortLayout.Dir.IN, port.index());
-        dev.tonyd365.venuesound.block.CableType type = typeOf(stack);
-        if (end != null && end.distanceTo(into) <= type.maxLength && !CableRoute.clear(level, end, into)) {
-            say(player, Component.translatable("message.venuesound.cable_blocked").withStyle(ChatFormatting.RED));
-            return InteractionResult.SUCCESS;
-        }
-        clearHeld(stack);
-        if (from.equals(clicked)) {
-            say(player, Component.translatable("message.venuesound.cable_cleared"));
-            return InteractionResult.SUCCESS;
-        }
-        if (!(level.getBlockEntity(from) instanceof AudioNodeBlockEntity source)) {
-            say(player, Component.translatable("message.venuesound.cable_source_gone").withStyle(ChatFormatting.RED));
-            return InteractionResult.SUCCESS;
-        }
-        if (!port.acceptsIn()) {
-            say(player, Component.translatable("message.venuesound.cable_end_in", port.label()).withStyle(ChatFormatting.RED));
-            return InteractionResult.SUCCESS;
-        }
-        if (end == null || end.distanceTo(into) > type.maxLength) {
-            say(player, Component.translatable("message.venuesound.cable_too_far", type.maxLength).withStyle(ChatFormatting.RED));
-            return InteractionResult.SUCCESS;
-        }
-        if (!source.kind().canFeed(target.kind())) {
-            say(player, Component.translatable("message.venuesound.cable_wrong_way").withStyle(ChatFormatting.RED));
-            return InteractionResult.SUCCESS;
-        }
-        PortLayout.Connector socket = PortLayout.connector(target.deviceKey(), port);
-        if (!type.fits(socket)) {
-            say(player, wrongPlug(port, socket, type));
-            return InteractionResult.SUCCESS;
-        }
-        String refused = type.refuseTarget(target.kind());
-        if (refused != null) {
-            say(player, Component.translatable(refused).withStyle(ChatFormatting.RED));
-            return InteractionResult.SUCCESS;
-        }
-        if (source.hasLink(clicked, port.index())) {
-            say(player, Component.translatable("message.venuesound.cable_already").withStyle(ChatFormatting.YELLOW));
-            return InteractionResult.SUCCESS;
-        }
-        if (source.portInUse(fromPort) || !source.canAddOutput()) {
-            say(player, Component.translatable("message.venuesound.cable_outputs_full").withStyle(ChatFormatting.YELLOW));
-            return InteractionResult.SUCCESS;
-        }
-        if (target instanceof MixerBlockEntity mixer && !mixer.assignInput(from, port.index())) {
-            say(player, Component.translatable("message.venuesound.cable_port_busy", port.label()).withStyle(ChatFormatting.RED));
-            return InteractionResult.SUCCESS;
-        }
-        source.addLink(clicked, fromPort, port.index(), via, type);
-        click(level, clicked);
-        say(player, Component.translatable("message.venuesound.cable_connected_ports", Nbt.getString(tag, "FromLabel"), port.label()).withStyle(ChatFormatting.GREEN));
         return InteractionResult.SUCCESS;
     }
 
@@ -359,8 +269,8 @@ public class AudioCableItem extends dev.tonyd365.venuesound.compat.ModItem {
     @Override
     protected void addTooltip(ItemStack stack, List<Component> tooltip) {
         dev.tonyd365.venuesound.block.CableType type = cableType();
-        tooltip.add(Component.translatable("tooltip.venuesound.cable." + type.id, type.maxLength).withStyle(ChatFormatting.AQUA));
-        tooltip.add(Component.translatable("tooltip.venuesound.cable_help").withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("tooltip.venuesound.cable_help2", type.maxLength).withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.translatable("tooltip.venuesound.cable." + type.id, (int) type.length).withStyle(ChatFormatting.AQUA));
+        tooltip.add(Component.translatable(type.adapter() ? "tooltip.venuesound.adapter_help" : "tooltip.venuesound.cable_help").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.venuesound.cable_help2").withStyle(ChatFormatting.DARK_GRAY));
     }
 }
