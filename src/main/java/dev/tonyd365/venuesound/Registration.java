@@ -94,6 +94,9 @@ public final class Registration {
     /** Extensions and adapters (ids from CableType), in creative-tab order. */
     public static final String[] EXTRA_CABLES = {"trs_extension", "xlr_extension", "adapter_xlr_trs", "adapter_trs_xlr", "adapter_xlr_mm",
             "adapter_xlr_ff", "adapter_speakon_trs", "adapter_trs_speakon", "speakon_coupler"};
+    /** The quarter-length cables (ids from CableType), in creative-tab order. */
+    public static final String[] SHORT_CABLES = {"short_audio_cable", "short_xlr_cable", "short_speaker_cable", "short_snake_cable", "short_cable_reel"};
+    public static final java.util.List<AudioCableItem> SHORT_CABLE_ITEMS = new java.util.ArrayList<>();
     public static final java.util.List<AudioCableItem> EXTRA_CABLE_ITEMS = new java.util.ArrayList<>();
     public static final dev.tonyd365.venuesound.item.LineLabelItem LINE_LABEL = new dev.tonyd365.venuesound.item.LineLabelItem(new Item.Properties());
     public static final dev.tonyd365.venuesound.item.WiredMicItem WIRED_MIC = new dev.tonyd365.venuesound.item.WiredMicItem(new Item.Properties().stacksTo(1));
@@ -146,8 +149,14 @@ public final class Registration {
 
         Registry.register(BuiltInRegistries.ITEM, VenueSound.id("wireless_mic"), WIRELESS_MIC);
         Registry.register(BuiltInRegistries.ITEM, VenueSound.id("audio_cable"), AUDIO_CABLE);
+        for (String id : SHORT_CABLES) {
+            // four come out of one long cable, so they stack
+            AudioCableItem item = new AudioCableItem(new Item.Properties().stacksTo(16));
+            Registry.register(BuiltInRegistries.ITEM, VenueSound.id(id), item);
+            SHORT_CABLE_ITEMS.add(item);
+        }
         for (String id : EXTRA_CABLES) {
-            AudioCableItem item = new AudioCableItem(new Item.Properties().stacksTo(id.startsWith("adapter") || id.endsWith("coupler") ? 16 : 1));
+            AudioCableItem item = new AudioCableItem(new Item.Properties().stacksTo(16));
             Registry.register(BuiltInRegistries.ITEM, VenueSound.id(id), item);
             EXTRA_CABLE_ITEMS.add(item);
         }
@@ -179,6 +188,7 @@ public final class Registration {
                             output.accept(SPEAKER_CABLE);
                             output.accept(SNAKE_CABLE);
                             output.accept(CABLE_REEL);
+                            SHORT_CABLE_ITEMS.forEach(output::accept);
                             EXTRA_CABLE_ITEMS.forEach(output::accept);
                             output.accept(WIRED_MIC);
                             output.accept(STAGE_BOX);

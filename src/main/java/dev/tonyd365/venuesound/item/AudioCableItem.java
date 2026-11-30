@@ -258,7 +258,7 @@ public class AudioCableItem extends dev.tonyd365.venuesound.compat.ModItem {
             }
             return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
         }
-        if (typeOf(stack) == dev.tonyd365.venuesound.block.CableType.SNAKE && StackData.read(stack).contains("Bundle")) {
+        if (typeOf(stack).snake() && StackData.read(stack).contains("Bundle")) {
             // the multicore snake in the air: tail length at the breakout of the bundle it builds
             if (level instanceof net.minecraft.server.level.ServerLevel sl && player instanceof net.minecraft.server.level.ServerPlayer sp) {
                 dev.tonyd365.venuesound.cable.CableManager.get(sl).cycleTail(sp, stack, player.isShiftKeyDown());

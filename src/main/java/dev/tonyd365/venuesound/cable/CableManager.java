@@ -256,10 +256,11 @@ public final class CableManager extends SavedData {
             }
         }
         cables.put(c.id, c);
-        join(c, mine, t, targetEnd);
-        if (!type.adapter()) {
-            hold(player, c, c.endNode(1 - mine));
+        if (te.state == Cable.State.ANCHORED) {
+            free(t, targetEnd);
         }
+        join(c, mine, t, targetEnd);
+        hold(player, c, c.endNode(1 - mine));
         if (!creative) {
             stack.shrink(1);
         }
@@ -434,7 +435,18 @@ public final class CableManager extends SavedData {
         }
         releaseHeld(player);
         int end = node == 0 ? 0 : node == c.last() ? 1 : -1;
-        if (end >= 0) {
+        if (c.type.adapter()) {
+            // an adapter comes off its socket or floor in one piece, with the cables joined to it
+            for (int e = 0; e < 2; e++) {
+                if (c.ends[e].state != Cable.State.JOINED && c.ends[e].state != Cable.State.FREE) {
+                    click(c.nodes[c.endNode(e)], 0.9F);
+                    free(c, e);
+                }
+            }
+            if (end >= 0 && c.ends[end].state == Cable.State.JOINED && c.ends[1 - end].state != Cable.State.JOINED) {
+                node = c.endNode(1 - end);
+            }
+        } else if (end >= 0) {
             if (c.ends[end].state != Cable.State.FREE) {
                 click(c.nodes[node], 0.9F);
             }
@@ -468,6 +480,13 @@ public final class CableManager extends SavedData {
         if (end >= 0 && level.getBlockEntity(device) instanceof AudioNodeBlockEntity node2) {
             PortLayout.Port port = AudioCableItem.portAt(level, device, node2.deviceKey(), face, hit);
             if (port != null) {
+                if (c.ends[end].state == Cable.State.JOINED) {
+                    warn(player, "message.venuesound.cable_end_busy");
+                    return;
+                }
+                end = otherIfAdapter(c, end, c.type.endFits(end, PortLayout.connector(node2.deviceKey(), port),
+                        PortLayout.socketMale(node2.deviceKey(), port)), c.type.endFits(1 - end,
+                        PortLayout.connector(node2.deviceKey(), port), PortLayout.socketMale(node2.deviceKey(), port)));
                 if (plug(player, c, end, device, node2, port)) {
                     c.holder = null;
                     changed(c);
@@ -476,6 +495,10 @@ public final class CableManager extends SavedData {
             }
         }
         c.holder = null;
+        if (end >= 0 && c.ends[end].state == Cable.State.JOINED) {
+            changed(c); // an adapter between two cables is just put down
+            return;
+        }
         if (end >= 0) {
             Cable.End e = c.ends[end];
             e.state = Cable.State.ANCHORED;
@@ -509,6 +532,13 @@ public final class CableManager extends SavedData {
             warn(player, "message.venuesound.cable_end_busy");
             return;
         }
+        if (t != c) {
+            end = otherIfAdapter(c, end, c.type.mates(end, t.type, targetEnd), c.type.mates(1 - end, t.type, targetEnd));
+        }
+        if (c.ends[end].state == Cable.State.JOINED) {
+            warn(player, "message.venuesound.cable_end_busy");
+            return;
+        }
         if (!c.type.mates(end, t.type, targetEnd)) {
             warn(player, "message.venuesound.cable_no_mate", connectorName(t.type, targetEnd), connectorName(c.type, end));
             return;
@@ -520,6 +550,11 @@ public final class CableManager extends SavedData {
         changed(t);
         click(t.nodes[t.endNode(targetEnd)], 1.5F);
         say(player, "message.venuesound.cable_joined");
+    }
+
+    /** An adapter in hand turns round by itself if only its other end fits and that end is free. */
+    private static int otherIfAdapter(Cable c, int end, boolean fits, boolean otherFits) {
+        return c.type.adapter() && !fits && otherFits && c.ends[1 - end].state == Cable.State.FREE ? 1 - end : end;
     }
 
     private static String connectorName(CableType type, int end) {
@@ -689,6 +724,14 @@ public final class CableManager extends SavedData {
                 moved.add(c.id);
             }
             tension(c);
+            for (int e = 0; e < 2 && c.holder != null && c.type.adapter(); e++) {
+                Cable p = c.ends[e].state == Cable.State.JOINED ? cables.get(c.ends[e].partner) : null;
+                if (p != null && !p.type.adapter() && (p.taut(p.endNode(c.ends[e].partnerEnd)) > POP
+                        || p.overstretch(p.endNode(c.ends[e].partnerEnd)) > SNAG)) {
+                    c.holder = null; // the cable on it is at its end: the adapter slips out of the hand
+                    changed(c);
+                }
+            }
         }
         if (topology || ticks % 100 == 0) {
             boolean report = topology;
@@ -742,10 +785,15 @@ public final class CableManager extends SavedData {
         return mine.add(theirs).scale(0.5);
     }
 
-    /** Where end {@code e} of an adapter is when its other end is plugged in or laid down; else null. */
+    /** Where end {@code e} of an adapter is when its other end is plugged in, laid down or carried; else null. */
     @Nullable
     private static Vec3 rigid(Cable x, int e) {
         Cable.End other = x.ends[1 - e];
+        if (x.type.adapter() && x.holder != null && x.heldNode == x.endNode(1 - e)) {
+            // carried: the cable on it comes along
+            Vec3 d = x.nodes[x.endNode(e)].subtract(x.holdTarget);
+            return x.holdTarget.add(d.lengthSqr() < 1e-6 ? new Vec3(0, -x.segment, 0) : d.normalize().scale(x.segment));
+        }
         if (!x.type.adapter() || !(other.state == Cable.State.SOCKET || other.state == Cable.State.ANCHORED)) {
             return null;
         }
@@ -870,7 +918,7 @@ public final class CableManager extends SavedData {
                         phantom &= PortLayout.carriesPhantom(ty.connector(k));
                         balanced &= PortLayout.balanced(ty.connector(k));
                     }
-                    if (ty == CableType.SNAKE) {
+                    if (ty.snake()) {
                         kind = CableType.SNAKE;
                     }
                 }
@@ -1066,7 +1114,7 @@ public final class CableManager extends SavedData {
      * (not adapters, not snakes); false if the click is not about bundling.
      */
     private boolean bundleClick(ServerPlayer player, ItemStack stack, CableType tool, Cable c, boolean sneak) {
-        if (tool != CableType.SNAKE || c.type == CableType.SNAKE && !c.trunk()) {
+        if (!tool.snake() || c.type.snake() && !c.trunk()) {
             return false;
         }
         Cable b = bundleOf(c);

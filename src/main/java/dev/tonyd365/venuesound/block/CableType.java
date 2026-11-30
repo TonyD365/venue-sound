@@ -23,6 +23,12 @@ public enum CableType {
     TRS_EXTENSION("trs_extension", 64, 0x3A3A40, 0.035F, C.TRS, false, C.TRS, true, 12),
     /** Short XLR extension / patch cable. */
     XLR_EXTENSION("xlr_extension", 96, 0x4A5A75, 0.035F, C.XLR, false, C.XLR, true, 8),
+    // ---- the same cables at a quarter of the length
+    SHORT_AUDIO("short_audio_cable", 16, 0x16161A, 0.035F, C.TRS, true, C.TRS, true, 6),
+    SHORT_XLR("short_xlr_cable", 24, 0x2B3A55, 0.035F, C.XLR, false, C.XLR, true, 8),
+    SHORT_SPEAKER("short_speaker_cable", 24, 0xD9822B, 0.045F, C.SPEAKON, true, C.SPEAKON, true, 8),
+    SHORT_SNAKE("short_snake_cable", 32, 0x23262B, 0.07F, C.MULTIPIN, false, C.MULTIPIN, true, 12),
+    SHORT_REEL("short_cable_reel", 32, 0xE0B526, 0.035F, C.XLR, false, C.XLR, true, 16),
     // ---- adapters: rigid, two heads back to back
     /** XLR female to 1/4" TRS male. */
     ADAPTER_XLR_TRS("adapter_xlr_trs", 1, 0x9AA0A8, 0.03F, C.XLR, false, C.TRS, true, 0),
@@ -81,6 +87,11 @@ public enum CableType {
         return male[end];
     }
 
+    /** The multicore snake, of either length. */
+    public boolean snake() {
+        return this == SNAKE || this == SHORT_SNAKE;
+    }
+
     /** A rigid adapter rather than a length of cable. */
     public boolean adapter() {
         return length <= 0;
@@ -113,6 +124,6 @@ public enum CableType {
     /** The multicore snake fans out into a console (or a wall outlet), nothing else: a message key, or null. */
     @Nullable
     public String refuseTarget(NodeKind toKind) {
-        return this == SNAKE && toKind != NodeKind.MIXER && toKind != NodeKind.OUTLET ? "message.venuesound.cable_snake_only" : null;
+        return snake() && toKind != NodeKind.MIXER && toKind != NodeKind.OUTLET ? "message.venuesound.cable_snake_only" : null;
     }
 }

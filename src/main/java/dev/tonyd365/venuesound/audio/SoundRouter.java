@@ -27,7 +27,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class SoundRouter {
 
     /** How far a wireless mic reaches its receivers, in blocks. */
-    public static final double WIRELESS_RANGE = 128.0D;
+    public static final double WIRELESS_RANGE = 1024.0D;
     /** How close a player must stand to a stand mic to be picked up, in blocks. */
     public static final double STAND_MIC_RANGE = 3.0D;
 

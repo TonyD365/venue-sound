@@ -6,7 +6,7 @@ console MAIN L/R, AUX 1/2 ─▶ (processors) ─▶ amplifier IN A / IN B ─�
 ```
 
 - **Signal only flows along cables.** A cable runs from an OUT socket to an IN socket.
-- **Sources**: wireless mics reach receivers on the same channel (1–16) within 128 blocks; worn
+- **Sources**: wireless mics reach receivers on the same channel (1–16) within 1024 blocks; worn
   headset and lavalier mics work the same way. Stand, gooseneck and choir mics pick up players
   close to them. Media decks and the console's USB player play files. The video capture device
   takes every sound in its zone (jukeboxes, note blocks, WATERFrAMES screens...).

@@ -55,8 +55,24 @@ tasks.processResources {
         "java" to ">=$javaVersion",
     )
     inputs.properties(props)
+    // bump when the rules below change: Gradle doesn't see them as an input
+    inputs.property("dataRules", 1)
     filesMatching("fabric.mod.json") {
         expand(props)
+    }
+    // The data is written for 1.20.1; from 1.21 the folders are singular and a recipe's result has an "id"
+    if (mc != "1.20.1") {
+        filesMatching("data/venuesound/loot_tables/**") {
+            path = path.replace("/loot_tables/", "/loot_table/")
+        }
+        filesMatching("data/venuesound/recipes/**") {
+            path = path.replace("/recipes/", "/recipe/")
+            var result = false
+            filter { line: String ->
+                result = result || line.contains("\"result\"")
+                if (result) line.replace("\"item\":", "\"id\":") else line
+            }
+        }
     }
 }
 
