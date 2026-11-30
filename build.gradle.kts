@@ -88,6 +88,7 @@ loom {
         named("client") {
             // run/<version>: each version needs its own Simple Voice Chat in run/<version>/mods
             runDir = rootProject.file("run/$mc").relativeTo(projectDir).path
+            vmArg("-Dvenuesound.nobake=" + (findProperty("nobake") ?: "false"))
             vmArg("-Dvenuesound.selftest=" + (findProperty("selftest") ?: "false"))
             vmArg("-Dvenuesound.photos=" + (findProperty("photos") ?: "false"))
             vmArg("-Dvenuesound.film=" + (findProperty("film") ?: "false"))

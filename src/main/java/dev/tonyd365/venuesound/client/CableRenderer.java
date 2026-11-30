@@ -1,5 +1,6 @@
 package dev.tonyd365.venuesound.client;
 
+import java.util.List;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.tonyd365.venuesound.block.AudioNodeBlockEntity;
@@ -24,12 +25,21 @@ public class CableRenderer<T extends AudioNodeBlockEntity> implements BlockEntit
         if (be.getLevel() == null) {
             return;
         }
-        if (be.getBlockState().hasProperty(DeviceBlock.FACING)) {
-            PanelDraw d = PanelDraw.begin(pose, buffers, be.getBlockState().getValue(DeviceBlock.FACING));
-            d.sockets(buffers, be.deviceKey(), light);
-            renderPanel(be, d, buffers, light);
-            d.end();
+        long t0 = System.nanoTime();
+        if (be.getBlockState().hasProperty(DeviceBlock.FACING) && Culling.visible(be.getBlockPos(), reach(be))) {
+            double dist = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceTo(Vec3.atCenterOf(be.getBlockPos()));
+            int tier = dist < 16 ? 0 : dist < 32 ? 1 : 2;
+            var facing = be.getBlockState().getValue(DeviceBlock.FACING);
+            Baked.draw(be, List.of(facing, light, tier, be.deviceKey(), shows(be)), pose, buffers, (p, out) -> {
+                PanelDraw d = PanelDraw.begin(p, out, facing).detail(tier);
+                d.sockets(out, be.deviceKey(), light);
+                renderPanel(be, d, out, light);
+                d.end();
+            });
+            renderLive(be, facing, pose, buffers, light, tier);
         }
+        RENDER_NS += System.nanoTime() - t0;
+        RENDERS++;
         if (be.getLinks().isEmpty()) {
             return;
         }
@@ -52,7 +62,9 @@ public class CableRenderer<T extends AudioNodeBlockEntity> implements BlockEntit
             }
             String targetKey = level.getBlockEntity(link.target()) instanceof AudioNodeBlockEntity t ? t.deviceKey() : "";
             points.add(socket(level, link.target(), targetKey, PortLayout.Dir.IN, link.toPort()));
-            drawRun(level, vc, m, points, base, link.cable());
+            for (List<Vec3> path : paths(level, points)) {
+                drawPath(vc, m, path, base, link.cable());
+            }
         }
     }
 
@@ -64,6 +76,23 @@ public class CableRenderer<T extends AudioNodeBlockEntity> implements BlockEntit
         }
         org.joml.Vector3f a = PanelDraw.anchor(state.getValue(DeviceBlock.FACING), PortLayout.byIndex(key, dir, index));
         return new Vec3(pos.getX() + a.x(), pos.getY() + a.y(), pos.getZ() + a.z());
+    }
+
+    /** Time spent on panels (for the self-test's performance line). */
+    static long RENDER_NS, RENDERS;
+
+    /** What {@link #renderPanel} depends on: the panel is drawn again when this changes. */
+    protected Object shows(T be) {
+        return 0;
+    }
+
+    /** Parts that change all the time (meters), kept apart from the panel. */
+    protected void renderLive(T be, net.minecraft.core.Direction facing, PoseStack pose, MultiBufferSource buffers, int light, int tier) {
+    }
+
+    /** How far the device reaches from its block, in blocks. */
+    protected double reach(T be) {
+        return 2;
     }
 
     /** Extra live parts drawn on the device, in panel coordinates. */
@@ -78,6 +107,32 @@ public class CableRenderer<T extends AudioNodeBlockEntity> implements BlockEntit
     /** Draws a cable of the given type: its colour and thickness. */
     public static void drawRun(Level level, VertexConsumer vc, Matrix4f m, java.util.List<Vec3> points, Vec3 base,
                                dev.tonyd365.venuesound.block.CableType type) {
+        for (List<Vec3> path : route(level, points)) {
+            drawPath(vc, m, path, base, type);
+        }
+    }
+
+    private record Routed(long until, List<List<Vec3>> paths) {
+    }
+
+    /** How cables lie, kept for half a second: finding it looks at every block on the way. */
+    private static final java.util.Map<List<Vec3>, Routed> ROUTES = new java.util.HashMap<>();
+
+    private static List<List<Vec3>> paths(Level level, List<Vec3> points) {
+        long now = System.currentTimeMillis();
+        Routed r = ROUTES.get(points);
+        if (r == null || r.until < now) {
+            if (ROUTES.size() > 512) {
+                ROUTES.values().removeIf(x -> x.until < now);
+            }
+            r = new Routed(now + 500, route(level, points));
+            ROUTES.put(List.copyOf(points), r);
+        }
+        return r.paths;
+    }
+
+    private static List<List<Vec3>> route(Level level, List<Vec3> points) {
+        List<List<Vec3>> out = new java.util.ArrayList<>();
         for (int i = 0; i + 1 < points.size(); i++) {
             Vec3 a = points.get(i), b = points.get(i + 1);
             double sag = Math.min(2.5D, 0.12D * a.distanceTo(b) + 0.15D);
@@ -85,8 +140,9 @@ public class CableRenderer<T extends AudioNodeBlockEntity> implements BlockEntit
             if (path == null) {
                 path = java.util.List.of(a, b);
             }
-            drawPath(vc, m, path, base, type);
+            out.add(path);
         }
+        return out;
     }
 
     private static void drawPath(VertexConsumer vc, Matrix4f m, java.util.List<Vec3> path, Vec3 base,

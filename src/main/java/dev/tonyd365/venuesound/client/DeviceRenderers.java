@@ -1,14 +1,15 @@
 package dev.tonyd365.venuesound.client;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import dev.tonyd365.venuesound.block.AmplifierBlock;
 import dev.tonyd365.venuesound.block.AmplifierBlockEntity;
-import dev.tonyd365.venuesound.block.DeviceBlock;
 import dev.tonyd365.venuesound.block.MediaDeckBlock;
 import dev.tonyd365.venuesound.block.MediaDeckBlockEntity;
 import dev.tonyd365.venuesound.block.ReceiverBlock;
 import dev.tonyd365.venuesound.block.ReceiverBlockEntity;
 import net.minecraft.client.renderer.MultiBufferSource;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /** Renderers that draw the live front panels of the amplifier, media deck and receiver. */
 public final class DeviceRenderers {
@@ -18,9 +19,16 @@ public final class DeviceRenderers {
 
     public static class Amplifier extends CableRenderer<AmplifierBlockEntity> {
         @Override
-        public void render(AmplifierBlockEntity amp, float pt, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-            super.render(amp, pt, pose, buffers, light, overlay);
-            PanelDraw d = PanelDraw.begin(pose, buffers, amp.getBlockState().getValue(DeviceBlock.FACING));
+        protected Object shows(AmplifierBlockEntity amp) {
+            List<Object> l = new ArrayList<>(List.of(amp.isOn(), amp.getLevelPercent()));
+            for (var pc : dev.tonyd365.venuesound.block.ProcessorLayout.controls(amp.deviceKey())) {
+                l.add(amp.get(pc.param()));
+            }
+            return l;
+        }
+
+        @Override
+        protected void renderPanel(AmplifierBlockEntity amp, PanelDraw d, MultiBufferSource buffers, int light) {
             boolean on = amp.isOn();
             // rocker switch: the lit half shows which way it is pressed
             double u0 = AmplifierBlock.SWITCH_U0, u1 = AmplifierBlock.SWITCH_U1, h0 = AmplifierBlock.SWITCH_H0, h1 = AmplifierBlock.SWITCH_H1;
@@ -57,7 +65,6 @@ public final class DeviceRenderers {
             }
             // power LED
             d.frontBox(12.6, 13.4, 13.0, 13.8, 0.2, on ? 0x3DDC84 : 0x2A2C30, on ? PanelDraw.FULL_BRIGHT : light);
-            d.end();
         }
     }
 
@@ -65,9 +72,12 @@ public final class DeviceRenderers {
         private static final String[] LABELS = {"|<", ">", "[]", ">|", "LP"};
 
         @Override
-        public void render(MediaDeckBlockEntity deck, float pt, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-            super.render(deck, pt, pose, buffers, light, overlay);
-            PanelDraw d = PanelDraw.begin(pose, buffers, deck.getBlockState().getValue(DeviceBlock.FACING));
+        protected Object shows(MediaDeckBlockEntity deck) {
+            return List.of(deck.getTrack(), deck.isPlayingShown(), deck.isLoop());
+        }
+
+        @Override
+        protected void renderPanel(MediaDeckBlockEntity deck, PanelDraw d, MultiBufferSource buffers, int light) {
             // display
             d.frontBox(2.0, 14.0, 4.2, 7.2, 0.1, 0x0B2A12, PanelDraw.FULL_BRIGHT);
             String name = deck.getTrack().isEmpty() ? "NO TRACK" : deck.getTrack();
@@ -84,15 +94,17 @@ public final class DeviceRenderers {
                         lit ? 0x2ECC71 : 0x3A3D42, lit ? PanelDraw.FULL_BRIGHT : light);
                 d.frontText(buffers, LABELS[i], u + 0.35, MediaDeckBlock.BUTTON_H1 - 0.5, -0.42, 1.0, 0xFFE0E0E0);
             }
-            d.end();
         }
     }
 
     public static class Receiver extends CableRenderer<ReceiverBlockEntity> {
         @Override
-        public void render(ReceiverBlockEntity rx, float pt, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-            super.render(rx, pt, pose, buffers, light, overlay);
-            PanelDraw d = PanelDraw.begin(pose, buffers, rx.getBlockState().getValue(DeviceBlock.FACING));
+        protected Object shows(ReceiverBlockEntity rx) {
+            return rx.getChannel();
+        }
+
+        @Override
+        protected void renderPanel(ReceiverBlockEntity rx, PanelDraw d, MultiBufferSource buffers, int light) {
             double f = ReceiverBlock.FRONT_DEPTH;
             d.box(2.5, 8.5, f - 0.1, f + 0.01, 1.3, 4.0, 0x0B2A12, PanelDraw.FULL_BRIGHT);
             d.frontText(buffers, "CH " + rx.getChannel(), 2.9, 3.6, f - 0.12, 2.0, 0xFF3DDC84);
@@ -101,11 +113,15 @@ public final class DeviceRenderers {
             }
             d.frontText(buffers, "-", ReceiverBlock.DOWN_U0 + 0.55, ReceiverBlock.BUTTON_H1 - 0.3, f - 0.42, 1.4, 0xFF111111);
             d.frontText(buffers, "+", ReceiverBlock.UP_U0 + 0.5, ReceiverBlock.BUTTON_H1 - 0.3, f - 0.42, 1.4, 0xFF111111);
-            d.end();
         }
     }
 
     public static class Speaker extends CableRenderer<dev.tonyd365.venuesound.block.SpeakerBlockEntity> {
+        @Override
+        protected Object shows(dev.tonyd365.venuesound.block.SpeakerBlockEntity sp) {
+            return List.of(sp.isOn(), sp.getRange(), sp.getChannel());
+        }
+
         @Override
         protected void renderPanel(dev.tonyd365.venuesound.block.SpeakerBlockEntity sp, PanelDraw d, MultiBufferSource buffers, int light) {
             dev.tonyd365.venuesound.block.PortLayout.SpeakerPanel panel = dev.tonyd365.venuesound.block.PortLayout.SpeakerPanel.of(sp.deviceKey());
