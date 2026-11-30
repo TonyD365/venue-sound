@@ -5,7 +5,7 @@
 Check the chain in order:
 
 1. Simple Voice Chat works (press V; others hear you nearby).
-2. Mic channel = receiver channel; you are within 128 blocks of the receiver.
+2. Mic channel = receiver channel; you are within 1024 blocks of the receiver.
 3. Receiver OUT → console IN; that strip's LED is lit.
 4. Strip fader up, MUTE off; MAIN L/R faders up.
 5. MAIN → amplifier IN A/B; amplifier switched on, level up.

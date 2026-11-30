@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **Quarter-length cables**: Audio Cable (6 blocks), XLR Mic Cable (8), Speaker Cable (8), Multicore Snake (12)
+  and Cable Reel (16). Same plugs and colours as the long ones. One long cable on its own in a crafting grid
+  makes four.
+- **Wireless microphones reach 1024 blocks** (was 128), headset and lavalier mics included. The receiver and the
+  rest of the system must be in loaded chunks, as before.
+- **Fixed on 1.21.1**: none of the mod's recipes and block drops were loaded. Cable extensions now stack to 16
+  (their recipe makes two, which 1.21 refuses for an item that doesn't stack).
+
 ## 1.2.2 (2026-11-30)
 
 - **Much cheaper to draw**: consoles, amplifiers, receivers, players, speakers and sockets are kept in video

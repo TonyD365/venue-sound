@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "venuesound:snake_cable"
+    }
+  ],
+  "result": {
+    "item": "venuesound:short_snake_cable",
+    "count": 4
+  }
+}

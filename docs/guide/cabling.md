@@ -80,6 +80,9 @@ through the whole chain as if it were one cable.
 | Adapter Speakon → TRS, TRS → Speakon | Speakon ↔ TRS | adapter |
 | Speakon coupler | Speakon ↔ Speakon (joins two speaker cables) | adapter |
 
+The Audio, XLR and Speaker cables, the Multicore Snake and the Cable Reel also come at a **quarter of the length**
+(6, 8, 8, 12 and 16 blocks): put the long one on its own in a crafting grid for four short ones.
+
 Sockets have genders too: XLR **outputs** (mics, receivers, stage box channels, console MAIN)
 have male pins, so the cable's female end goes there; every input is female. TRS and Speakon
 sockets take plugs. An adapter is a small rigid part: right-click a socket, a surface or a

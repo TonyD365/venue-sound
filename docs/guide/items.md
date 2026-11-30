@@ -78,7 +78,7 @@ How to read this page:
 <img src="../images/items/wireless_mic-icon.png" alt="Wireless Microphone icon" width="64"> <img src="../images/items/wireless_mic.jpg" alt="Wireless Microphone in the world" width="480">
 
 A handheld radio mic, like the one a singer or presenter carries. While you hold it, your voice
-goes to every Wireless Receiver on the same channel within 128 blocks.
+goes to every Wireless Receiver on the same channel within 1024 blocks.
 
 **Recipe** (1 mic):
 
@@ -159,7 +159,7 @@ It transmits while worn or carried. No mute on a worn mic.
 <img src="../images/items/receiver-icon.png" alt="Wireless Receiver icon" width="64"> <img src="../images/items/receiver.jpg" alt="Wireless Receiver in the world" width="480">
 
 The receiver for radio mics. It picks up every wireless, headset and lavalier mic on its channel
-within 128 blocks and sends the voice into a cable.
+within 1024 blocks and sends the voice into a cable.
 
 **Recipe** (1 receiver):
 

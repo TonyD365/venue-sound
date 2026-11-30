@@ -74,7 +74,7 @@ VenueSound 添加的每一个物品和方块：用途、合成配方、怎么摆
 
 <img src="../images/items/wireless_mic-icon.png" alt="无线麦克风 icon" width="64"> <img src="../images/items/wireless_mic.jpg" alt="无线麦克风 in the world" width="480">
 
-手持无线麦，就是歌手或主持人拿在手里的那种。拿在手上时，你的声音会传到 128 格内所有同通道的
+手持无线麦，就是歌手或主持人拿在手里的那种。拿在手上时，你的声音会传到 1024 格内所有同通道的
 无线接收器。
 
 **配方**（得 1 个）：
@@ -151,7 +151,7 @@ I = 铁锭，S = 线，R = 红石粉，G = 荧石粉。
 
 <img src="../images/items/receiver-icon.png" alt="无线接收器 icon" width="64"> <img src="../images/items/receiver.jpg" alt="无线接收器 in the world" width="480">
 
-无线麦的接收机。它接收 128 格内同通道的所有无线麦、头戴麦和领夹麦，把声音送进线缆。
+无线麦的接收机。它接收 1024 格内同通道的所有无线麦、头戴麦和领夹麦，把声音送进线缆。
 
 **配方**（得 1 个）：
 

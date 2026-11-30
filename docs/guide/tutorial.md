@@ -63,7 +63,7 @@ Nothing? Check the amplifier is on, the channel numbers match and fader 1 and MA
 
 ## 5. A wireless mic for the singer
 
-Give the singer the mic and walk away: the receiver picks it up within 128 blocks. To mute it
+Give the singer the mic and walk away: the receiver picks it up within 1024 blocks. To mute it
 between songs, **sneak + right-click** the mic. A second singer needs a second **receiver** on
 another channel, cabled to **IN 2**, and a mic set to that channel. Headset and lavalier mics are
 worn (right-click) so the singer's hands stay free.

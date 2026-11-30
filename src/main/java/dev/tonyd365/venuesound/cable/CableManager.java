@@ -870,7 +870,7 @@ public final class CableManager extends SavedData {
                         phantom &= PortLayout.carriesPhantom(ty.connector(k));
                         balanced &= PortLayout.balanced(ty.connector(k));
                     }
-                    if (ty == CableType.SNAKE) {
+                    if (ty.snake()) {
                         kind = CableType.SNAKE;
                     }
                 }
@@ -1066,7 +1066,7 @@ public final class CableManager extends SavedData {
      * (not adapters, not snakes); false if the click is not about bundling.
      */
     private boolean bundleClick(ServerPlayer player, ItemStack stack, CableType tool, Cable c, boolean sneak) {
-        if (tool != CableType.SNAKE || c.type == CableType.SNAKE && !c.trunk()) {
+        if (!tool.snake() || c.type.snake() && !c.trunk()) {
             return false;
         }
         Cable b = bundleOf(c);

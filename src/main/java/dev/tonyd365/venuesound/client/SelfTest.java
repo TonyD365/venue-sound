@@ -200,7 +200,33 @@ public final class SelfTest {
         }
         cables(level, y);
         outlets(level, y);
+        shortCables(level, y);
         VenueSound.LOGGER.info("selftest: devices placed");
+    }
+
+    /** Every quarter-length cable: a quarter of its long one, craftable, and the XLR one carries a mic. */
+    private static void shortCables(ServerLevel level, int y) {
+        for (String id : Registration.SHORT_CABLES) {
+            var s = dev.tonyd365.venuesound.block.CableType.byId(id);
+            var l = dev.tonyd365.venuesound.block.CableType.byId(id.substring(6));
+            VenueSound.LOGGER.info("selftest: short cable {}: quarter={} sameplugs={} recipe={} snake={}", id, s.id.equals(id) && s.length * 4 == l.length,
+                    s.connector(0) == l.connector(0) && s.connector(1) == l.connector(1) && s.male(0) == l.male(0) && s.male(1) == l.male(1),
+                    level.getServer().getRecipeManager().byKey(VenueSound.id(id)).isPresent(), s.snake() == l.snake());
+        }
+        VenueSound.LOGGER.info("selftest: short cable: recipes={} mixer drops={}",
+                level.getServer().getRecipeManager().getRecipeIds().filter(r -> r.getNamespace().equals("venuesound")).count(),
+                net.minecraft.world.level.block.Block.getDrops(Registration.MIXER.defaultBlockState(), level, new BlockPos(44, y, 23), null));
+        ServerPlayer sp = level.getServer().getPlayerList().getPlayers().get(0);
+        var mgr = dev.tonyd365.venuesound.cable.CableManager.get(level);
+        BlockPos mic = new BlockPos(44, y, 20), desk = new BlockPos(45, y, 23);
+        place(level, Registration.STAND_MIC, mic, Direction.SOUTH);
+        place(level, Registration.MIXER, desk, Direction.SOUTH);
+        ItemStack held = new ItemStack(Registration.SHORT_CABLE_ITEMS.get(1), 4);
+        var c = mgr.create(sp, held, dev.tonyd365.venuesound.block.CableType.SHORT_XLR, mic, Direction.SOUTH, net.minecraft.world.phys.Vec3.atCenterOf(mic));
+        boolean plugged = c != null && mgr.testPlug(sp, c, 1, desk, dev.tonyd365.venuesound.block.PortLayout.Dir.IN, 0);
+        mgr.relinkNow();
+        VenueSound.LOGGER.info("selftest: short cable mic -> console IN 1: plugged={} link={} rest={}", plugged,
+                level.getBlockEntity(mic) instanceof AudioNodeBlockEntity m && m.hasLink(desk, 0), c == null ? 0 : c.restLength());
     }
 
     /** Physical cables: a stand mic through an XLR cable and an extension into a console, a wired mic, adapters. */
