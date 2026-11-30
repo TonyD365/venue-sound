@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.0 (2026-11-30)
 
 - **Quarter-length cables**: Audio Cable (6 blocks), XLR Mic Cable (8), Speaker Cable (8), Multicore Snake (12)
   and Cable Reel (16). Same plugs and colours as the long ones. One long cable on its own in a crafting grid
