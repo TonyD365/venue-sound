@@ -153,6 +153,10 @@ public final class CableClient {
         Hit best = null;
         for (Map.Entry<Integer, View> en : CABLES.entrySet()) {
             View v = en.getValue();
+            boolean adapter = v.type.adapter(), placing = skipId >= 0;
+            if (adapter && en.getKey() == skipId) {
+                continue; // an adapter in hand never goes onto itself
+            }
             Vec3[] pts = positions(v, 1F, mc);
             for (int i = 0; i < pts.length; i++) {
                 boolean end = i == 0 || i == v.last();
@@ -165,15 +169,20 @@ public final class CableClient {
                     }
                     double d = eye.add(look.scale(t)).distanceTo(q);
                     int node = s * 2 < samples || i == v.last() ? i : i + 1;
-                    if (pts[0].distanceTo(q) < 0.3) {
-                        node = 0;
-                    } else if (pts[v.last()].distanceTo(q) < 0.3) {
-                        node = v.last();
+                    // the nearer head: an adapter is shorter than the reach of either
+                    double d0 = pts[0].distanceTo(q), d1 = pts[v.last()].distanceTo(q);
+                    if (Math.min(d0, d1) < 0.3) {
+                        node = d0 <= d1 ? 0 : v.last();
                     }
                     boolean head = node == 0 || node == v.last();
-                    if (d < (head || end ? 0.2 : 0.13) && !(en.getKey() == skipId && node == skipNode)
-                            && (best == null || t < best.distance())) {
-                        best = new Hit(en.getKey(), node, t);
+                    if (placing && head && v.state[node == 0 ? 0 : 1] == Cable.State.JOINED) {
+                        continue; // taken: look for a head that's free
+                    }
+                    // where an adapter meets a cable, the adapter is what is meant
+                    double order = adapter ? t - 0.3 : t;
+                    if (d < (placing && head ? 0.35 : head || end ? adapter ? 0.28 : 0.2 : 0.13) && !(en.getKey() == skipId && node == skipNode)
+                            && (best == null || order < best.distance())) {
+                        best = new Hit(en.getKey(), node, order);
                     }
                 }
             }

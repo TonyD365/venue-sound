@@ -7,6 +7,9 @@
   makes four.
 - **Wireless microphones reach 1024 blocks** (was 128), headset and lavalier mics included. The receiver and the
   rest of the system must be in loaded chunks, as before.
+- **Adapters are easier to use**: both heads can be aimed at, heads in use are skipped when you plug one in, and
+  an adapter turns round by itself if its other end fits. Put on a cable it stays in your hand. Right-click picks
+  a placed adapter up again with the cables on it; sneak + right-click takes it off.
 - **Fixed on 1.21.1**: none of the mod's recipes and block drops were loaded. Cable extensions now stack to 16
   (their recipe makes two, which 1.21 refuses for an item that doesn't stack).
 
