@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.1 (2026-11-30)
 
 - **Cables no longer go through walls**: every part of a cable is followed along its whole way, not
   only its points where they end up, so it can't jump a wall or slip through a thin one. Joints,
