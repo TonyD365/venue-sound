@@ -20,6 +20,22 @@ public class VenueSoundClient implements ClientModInitializer {
         PhotoShoot.register();
         FilmMode.register();
         //?}
+        net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_SETUP.register(c -> {
+            Culling.frame(c.frustum());
+            Baked.frame();
+        });
+        net.fabricmc.fabric.api.resource.ResourceManagerHelper.get(net.minecraft.server.packs.PackType.CLIENT_RESOURCES).registerReloadListener(
+                new net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener() {
+                    @Override
+                    public net.minecraft.resources.ResourceLocation getFabricId() {
+                        return dev.tonyd365.venuesound.VenueSound.id("panels");
+                    }
+
+                    @Override
+                    public void onResourceManagerReload(net.minecraft.server.packs.resources.ResourceManager m) {
+                        Baked.reload();
+                    }
+                });
         OscBridge.register();
         CableClient.register();
         AreaCapture.register();

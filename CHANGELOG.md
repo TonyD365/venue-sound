@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **Much cheaper to draw**: consoles, amplifiers, receivers, players, speakers and sockets are kept in video
+  memory and drawn again only when something on them changes; meters are kept apart. From 16 blocks away
+  small print and scale marks are left out, from 32 only the large parts are drawn, and devices off the
+  screen aren't drawn. The way of a run of cable is looked up twice a second instead of every frame.
+  With a shader pack on, devices are drawn as before.
+
 ## 1.2.1 (2026-11-30)
 
 - **Cables no longer go through walls**: every part of a cable is followed along its whole way, not

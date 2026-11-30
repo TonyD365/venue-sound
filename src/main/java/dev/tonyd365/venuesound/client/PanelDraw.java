@@ -28,6 +28,18 @@ public final class PanelDraw {
     private final MultiBufferSource buffers;
     private VertexConsumer vc;
 
+    /** How much is drawn: 0 everything, 1 no small print and scale marks, 2 only the large parts. */
+    private int tier;
+
+    public PanelDraw detail(int tier) {
+        this.tier = tier;
+        return this;
+    }
+
+    private boolean tooSmall(double size) {
+        return tier >= 2 || tier == 1 && size < 1.0;
+    }
+
     private PanelDraw(PoseStack pose, MultiBufferSource buffers) {
         this.pose = pose;
         this.buffers = buffers;
@@ -48,6 +60,13 @@ public final class PanelDraw {
 
     /** A box spanning u0-u1, d0-d1 (depth), h0-h1 (height). */
     public void box(double u0, double u1, double d0, double d1, double h0, double h1, int rgb, int light) {
+        if (tier > 0) {
+            double a = u1 - u0, b = d1 - d0, c = h1 - h0;
+            double middle = Math.max(Math.min(a, b), Math.min(Math.max(a, b), c));
+            if (middle < (tier == 1 ? 0.12 : 0.5)) {
+                return;
+            }
+        }
         // panel -> north model frame: x = 16 - u, z = depth
         float x0 = (float) ((16 - u1) / 16), x1 = (float) ((16 - u0) / 16);
         float y0 = (float) (h0 / 16), y1 = (float) (h1 / 16);
@@ -98,6 +117,9 @@ public final class PanelDraw {
      * tall, at {@code depth} from the block's front edge.
      */
     public void frontText(MultiBufferSource buffers, String text, double u, double h, double depth, double size, int argb) {
+        if (tooSmall(size)) {
+            return;
+        }
         net.minecraft.client.gui.Font font = net.minecraft.client.Minecraft.getInstance().font;
         pose.pushPose();
         pose.translate((16 - u) / 16, h / 16, depth / 16 - 0.003);
@@ -111,6 +133,9 @@ public final class PanelDraw {
 
     /** Text lying on a top surface at height {@code h}, readable by the operator, top-left at (u, depth). */
     public void topText(MultiBufferSource buffers, String text, double u, double depth, double h, double size, int argb) {
+        if (tooSmall(size)) {
+            return;
+        }
         net.minecraft.client.gui.Font font = net.minecraft.client.Minecraft.getInstance().font;
         pose.pushPose();
         pose.translate((16 - u) / 16, h / 16 + 0.002, depth / 16);
@@ -125,6 +150,9 @@ public final class PanelDraw {
 
     /** Like {@link #frontText} but on the back face, readable from behind the device. */
     public void backText(MultiBufferSource buffers, String text, double u, double h, double depth, double size, int argb) {
+        if (tooSmall(size)) {
+            return;
+        }
         net.minecraft.client.gui.Font font = net.minecraft.client.Minecraft.getInstance().font;
         pose.pushPose();
         pose.translate((16 - u) / 16, h / 16, depth / 16 + 0.003);

@@ -135,6 +135,7 @@ public final class SelfTest {
             return;
         }
         if (stage - 2 == VIEWS.size() && tick > 20) {
+            VenueSound.LOGGER.info("selftest: panels {} us per device and frame over {} (kept in video memory: {})", String.format("%.1f", CableRenderer.RENDER_NS / 1e3 / Math.max(1, CableRenderer.RENDERS)), CableRenderer.RENDERS, !Baked.direct());
             mc.stop();
         }
     }

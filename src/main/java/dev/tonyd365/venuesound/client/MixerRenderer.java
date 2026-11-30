@@ -17,10 +17,6 @@ public class MixerRenderer extends CableRenderer<MixerBlockEntity> {
     protected void renderPanel(MixerBlockEntity m, PanelDraw d, MultiBufferSource buffers, int light) {
         double top = MixerLayout.TOP;
         MixerLayout layout = m.layout();
-        boolean active = m.isUsbPlaying();
-        for (int i = 0; i < MixerBlockEntity.INPUTS; i++) {
-            active |= m.getInput(i) != null;
-        }
         // raised rear jack field
         double master = layout.stripsEnd();
         d.box(0.4, layout.aux > 2 ? master : layout.width - 12.4, 28.4, 31.9, top, top + 1.2, 0x1C1D20, light);
@@ -68,17 +64,7 @@ public class MixerRenderer extends CableRenderer<MixerBlockEntity> {
                     d.topText(buffers, c.label(), u - hw + 0.15, dd + 0.25, top + (on ? 0.3 : 0.5), 0.42, on ? 0xFF111111 : 0xFFDDDDDD);
                 }
                 case LED -> {
-                    boolean on;
-                    // live levels from the server (see ConsoleMeters)
-                    if (c.param().startsWith("peak.")) {
-                        int s = Integer.parseInt(c.param().substring(5));
-                        on = ConsoleMeters.peak(m.getBlockPos(), s);
-                    } else {
-                        int step = Integer.parseInt(c.param().substring(c.param().lastIndexOf('.') + 1));
-                        float lvl = ConsoleMeters.main(m.getBlockPos(), c.param().startsWith("meter.l") ? 0 : 1);
-                        on = step < ConsoleMeters.leds(lvl);
-                    }
-                    d.box(u - 0.22, u + 0.22, dd - 0.22, dd + 0.22, top, top + 0.12, on ? c.color() : 0x2A2C30, on ? PanelDraw.FULL_BRIGHT : light);
+                    // lit by live levels: see renderLive
                 }
                 case JACK -> {
                     double r = c.w() / 2, h = top + 1.2;
@@ -132,6 +118,63 @@ public class MixerRenderer extends CableRenderer<MixerBlockEntity> {
         d.box(u0 + colW + 0.15, u0 + c.w() - 0.2, bd + 0.2, bd + MixerLayout.SCREEN_BTN_D - 0.15, h, lit, 0x1F8A4C, full);
         d.topText(buffers, "STORE", u0 + 1.1, bd + 0.95, lit + 0.01, 0.55, 0xFFFFFFFF);
         d.topText(buffers, "RECALL", u0 + colW + 0.95, bd + 0.95, lit + 0.01, 0.55, 0xFFFFFFFF);
+    }
+
+    @Override
+    protected Object shows(MixerBlockEntity m) {
+        MixerLayout layout = m.layout();
+        boolean[] scenes = new boolean[Math.max(0, layout.scenes)];
+        int has = 0;
+        for (int i = 0; i < scenes.length; i++) {
+            has |= m.hasScene(i) ? 1 << i : 0;
+        }
+        java.util.List<Object> l = new java.util.ArrayList<>(java.util.List.of(layout.model, m.isUsbPlaying(), m.getUsbTrack(), has, m.selectedScene(), m.activeScene()));
+        for (MixerLayout.Control c : layout.controls()) {
+            switch (c.kind()) {
+                case KNOB, FADER, BUTTON -> l.add(m.get(c.param()));
+                default -> {
+                }
+            }
+        }
+        for (int i = 0; i < layout.strips; i++) {
+            l.add(layout.stripName(i));
+        }
+        return l;
+    }
+
+    private static boolean lit(MixerBlockEntity m, MixerLayout.Control c) {
+        // live levels from the server (see ConsoleMeters)
+        if (c.param().startsWith("peak.")) {
+            return ConsoleMeters.peak(m.getBlockPos(), Integer.parseInt(c.param().substring(5)));
+        }
+        int step = Integer.parseInt(c.param().substring(c.param().lastIndexOf('.') + 1));
+        return step < ConsoleMeters.leds(ConsoleMeters.main(m.getBlockPos(), c.param().startsWith("meter.l") ? 0 : 1));
+    }
+
+    @Override
+    protected void renderLive(MixerBlockEntity m, net.minecraft.core.Direction facing, PoseStack pose, MultiBufferSource buffers, int light, int tier) {
+        java.util.BitSet on = new java.util.BitSet();
+        java.util.List<MixerLayout.Control> leds = new java.util.ArrayList<>();
+        for (MixerLayout.Control c : m.layout().controls()) {
+            if (c.kind() == MixerLayout.Kind.LED) {
+                on.set(leds.size(), lit(m, c));
+                leds.add(c);
+            }
+        }
+        double top = MixerLayout.TOP;
+        Baked.draw(java.util.List.of(m, "leds"), java.util.List.of(facing, light, tier, on), pose, buffers, (p, out) -> {
+            PanelDraw d = PanelDraw.begin(p, out, facing).detail(Math.min(tier, 1));
+            for (int i = 0; i < leds.size(); i++) {
+                MixerLayout.Control c = leds.get(i);
+                d.box(c.u() - 0.22, c.u() + 0.22, c.depth() - 0.22, c.depth() + 0.22, top, top + 0.12, on.get(i) ? c.color() : 0x2A2C30, on.get(i) ? PanelDraw.FULL_BRIGHT : light);
+            }
+            d.end();
+        });
+    }
+
+    @Override
+    protected double reach(MixerBlockEntity m) {
+        return m.layout().width / 16 + 2;
     }
 
     @Override
