@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.2 (2026-11-30)
 
 - **Much cheaper to draw**: consoles, amplifiers, receivers, players, speakers and sockets are kept in video
   memory and drawn again only when something on them changes; meters are kept apart. From 16 blocks away
