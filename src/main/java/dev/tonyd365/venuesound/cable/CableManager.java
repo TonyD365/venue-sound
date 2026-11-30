@@ -57,6 +57,8 @@ public final class CableManager extends SavedData {
     private static final double HOLD_BACK = 0.3, POP = 2.5;
     /** Ticks of steady pulling before the plug pops out. */
     private static final int STRAIN_POP = 40;
+    /** Blocks of stretch round corners (not in a straight line) that count as pulling. */
+    private static final double SNAG = 4;
 
     private final Map<Integer, Cable> cables = new LinkedHashMap<>();
     private int nextId = 1;
@@ -202,6 +204,9 @@ public final class CableManager extends SavedData {
             if (first == 1) {
                 c.teleport(start.add(dir.scale(c.segment)), dir.scale(-1));
             }
+        }
+        if (!type.adapter()) {
+            c.layWithin(new CableSolids(level));
         }
         cables.put(c.id, c);
         if (!type.adapter()) {
@@ -418,7 +423,7 @@ public final class CableManager extends SavedData {
                 if (c.holder != null) {
                     c.holder = null;
                 }
-                c.relay(fixedEnd, player.position().subtract(c.nodes[c.endNode(fixedEnd)]));
+                c.relay(fixedEnd, player.position().subtract(c.nodes[c.endNode(fixedEnd)]), new CableSolids(level));
                 c.relaidAt = ticks;
                 player.displayClientMessage(Component.translatable("message.venuesound.cable_relaid").withStyle(ChatFormatting.AQUA), true);
                 changed(c);
@@ -639,7 +644,7 @@ public final class CableManager extends SavedData {
                     c.holder = null;
                     changed(c);
                 } else {
-                    c.holdTarget = CableMath.hold(p.getEyePosition(), p.getYRot(), p.getXRot());
+                    c.holdTarget = new CableSolids(level).move(p.getEyePosition(), CableMath.hold(p.getEyePosition(), p.getYRot(), p.getXRot()));
                 }
             }
             for (int e = 0; e < 2; e++) {
@@ -770,11 +775,10 @@ public final class CableManager extends SavedData {
             Player p = who.get(i);
             double straight = c.taut(node);
             if (straight <= HOLD_BACK) {
-                if (c.overstretch(node) > HOLD_BACK) {
-                    // the rope is caught on a block or wrapped around something: let it slide free
-                    c.ghost = 10;
+                // caught on a block or wrapped round something: only a real pull counts, the cable never passes the block
+                if (c.overstretch(node) < SNAG) {
+                    continue;
                 }
-                continue;
             }
             pulling = true;
             c.strain++;
@@ -1330,7 +1334,7 @@ public final class CableManager extends SavedData {
         }
         boolean freed = c.ends[1].state != Cable.State.SOCKET;
         c.holder = null;
-        c.relay(1, dir);
+        c.relay(1, dir, new CableSolids(level));
         boolean straight = c.nodes[0].distanceTo(c.nodes[c.last()]) > c.restLength() * 0.95;
         return new boolean[]{heldWhileLooped, freed, straight};
     }
