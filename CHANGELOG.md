@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **Cables no longer go through walls**: every part of a cable is followed along its whole way, not
+  only its points where they end up, so it can't jump a wall or slip through a thin one. Joints,
+  plug leads, the end in your hand, straightening and laying a new cable keep out of blocks too,
+  and a caught cable isn't let through the block any more: it holds you back and, pulled hard,
+  comes unplugged. (A cable already lying in a wall: sneak-click it to straighten it.)
+- **Cables no longer bounce**: being pulled gives a cable no speed of its own.
+
 ## 1.2.0 (2026-11-28)
 
 - **Adventure mode and cables**: new game rule `venuesoundAdventureCables` (off by default).

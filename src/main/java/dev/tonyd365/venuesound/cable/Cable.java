@@ -6,9 +6,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.UUID;
 
@@ -81,7 +80,6 @@ public final class Cable {
     }
 
     private static final double GRAVITY = 0.035;
-    private static final double RADIUS = 0.04;
     private static final int ITERATIONS = 10;
 
     public final int id;
@@ -106,8 +104,6 @@ public final class Cable {
     /** Ticks without movement; the cable sleeps after a while. */
     public int still;
     public boolean dirtyTopology = true;
-    /** Ticks the rope ignores blocks for, so a snag around a block slides free. */
-    public int ghost;
     /** Ticks a driver has kept the cable taut against a plug. */
     public int strain;
     /** Tick of the last sneak-click straighten. */
@@ -235,6 +231,9 @@ public final class Cable {
         return forced(i, null, null) != null;
     }
 
+    /** The furthest a loose node goes in one tick (16 blocks a second): nothing is flung about. */
+    private static final double MAX_MOVE = 0.8;
+
     /**
      * One physics tick. {@code joined0}/{@code joined1} are where the mate of a JOINED end is
      * (or null): both cables pull the shared point halfway.
@@ -242,8 +241,12 @@ public final class Cable {
      * @return how far the furthest node moved
      */
     public double step(Level level, Vec3 joined0, Vec3 joined1) {
+        return step(new CableSolids(level), joined0, joined1);
+    }
+
+    public double step(CableSolids solids, Vec3 joined0, Vec3 joined1) {
         int n = nodes.length;
-        // the first segment of a plugged end comes straight out of the socket
+        // the first segment of a plugged end comes straight out of the socket, as far as there is room
         Vec3[] lead = new Vec3[n];
         for (int e = 0; e < 2; e++) {
             End end = ends[e];
@@ -251,21 +254,41 @@ public final class Cable {
                 int next = e == 0 ? 1 : last() - 1;
                 if (next > 0 && next < last() || n == 2) {
                     if (!(n == 2 && ends[1 - e].fixed())) {
-                        lead[next] = end.point.add(end.normal.scale(Math.min(segment, 0.3)));
+                        lead[next] = solids.move(end.point, end.point.add(end.normal.scale(Math.min(segment, 0.3))));
                     }
                 }
             }
         }
-        double moved = 0;
+        // a joint or a bundle's breakout is pulled along, but not through a wall
+        if (joined0 != null && !type.adapter()) {
+            joined0 = solids.move(nodes[0], joined0);
+        }
+        if (joined1 != null && !type.adapter()) {
+            joined1 = solids.move(nodes[last()], joined1);
+        }
+        Vec3[] start = new Vec3[n];
+        double[] speed = new double[n];
+        AABB[][] boxes = new AABB[n][];
+        boolean[] held = new boolean[n];
         for (int i = 0; i < n; i++) {
+            held[i] = forced(i, joined0, joined1) != null || lead[i] != null;
+            boxes[i] = solids.near(nodes[i], nodes[i], MAX_MOVE);
             Vec3 p = nodes[i];
+            if (held[i] || !solids.loaded(p)) {
+                start[i] = p;
+                previous[i] = p;
+                continue;
+            }
             Vec3 v = p.subtract(previous[i]).scale(0.9);
-            previous[i] = p;
-            if (resting(level, p)) {
+            p = CableSolids.eject(p, boxes[i]); // a block was put on it
+            start[i] = p;
+            if (CableSolids.inside(p.add(0, -0.03, 0), boxes[i])) {
                 // friction: a cable on the floor doesn't slide on by itself
                 v = new Vec3(v.x * 0.15, v.y, v.z * 0.15);
             }
-            nodes[i] = p.add(v).subtract(0, GRAVITY, 0);
+            v = v.subtract(0, GRAVITY, 0);
+            speed[i] = v.length();
+            nodes[i] = limit(p, p.add(v), boxes[i]);
         }
         for (int it = 0; it < ITERATIONS; it++) {
             pinAll(lead, joined0, joined1);
@@ -278,19 +301,83 @@ public final class Cable {
             for (int i = 0; i + 2 < n; i++) {
                 bend(i, i + 2, lead, joined0, joined1);
             }
+            // blocks are part of the solution, not a correction afterwards that stretches the rope again
+            for (int i = 0; i < n; i++) {
+                if (!held[i]) {
+                    nodes[i] = solids.loaded(start[i]) ? limit(start[i], nodes[i], boxes[i]) : start[i];
+                }
+            }
+            if (it >= ITERATIONS - 3) {
+                for (int i = 0; i + 1 < n; i++) {
+                    edge(i, start, boxes, held);
+                }
+            }
         }
         pinAll(lead, joined0, joined1);
-        boolean solid = ghost <= 0;
-        if (ghost > 0) {
-            ghost--;
+        // whatever the pulls came to: a stretch that lay clear of every block never ends up inside one
+        boolean[] through = new boolean[n];
+        for (int i = 0; i + 1 < n; i++) {
+            through[i] = CableSolids.crosses(start[i], start[i + 1], boxes[i], boxes[i + 1]);
         }
-        for (int i = 0; i < n; i++) {
-            if (solid && forced(i, joined0, joined1) == null && lead[i] == null) {
-                nodes[i] = collide(level, previous[i], nodes[i]);
+        for (int pass = 0; pass < 6; pass++) {
+            boolean again = false;
+            for (int i = 0; i + 1 < n; i++) {
+                if (!through[i] && !(held[i] && held[i + 1]) && CableSolids.crosses(nodes[i], nodes[i + 1], boxes[i], boxes[i + 1])) {
+                    again = true;
+                    for (int j = i; j <= i + 1; j++) {
+                        if (!held[j]) {
+                            nodes[j] = pass < 4 ? nodes[j].lerp(start[j], 0.5) : start[j];
+                        }
+                    }
+                }
             }
-            moved = Math.max(moved, nodes[i].distanceToSqr(previous[i]));
+            if (!again) {
+                break;
+            }
         }
-        return Math.sqrt(moved);
+        double moved = 0;
+        for (int i = 0; i < n; i++) {
+            Vec3 d = nodes[i].subtract(start[i]);
+            double len = d.length();
+            moved = Math.max(moved, len);
+            // pulls and pushes move the cable but give it no speed of their own: it can't bounce
+            double keep = len < 1.0E-9 ? 0 : Math.min(1, speed[i] / len);
+            previous[i] = nodes[i].subtract(d.scale(len < 0.004 ? 0 : keep));
+        }
+        return moved;
+    }
+
+    /** A node's way this tick: no further than {@link #MAX_MOVE}, and not through blocks. */
+    private static Vec3 limit(Vec3 from, Vec3 to, AABB[] boxes) {
+        Vec3 d = to.subtract(from);
+        double len = d.length();
+        return CableSolids.sweep(from, len > MAX_MOVE ? from.add(d.scale(MAX_MOVE / len)) : to, boxes);
+    }
+
+    /** The stretch of cable between two nodes doesn't pass through blocks either: points along it are swept the same way. */
+    private void edge(int i, Vec3[] start, AABB[][] boxes, boolean[] held) {
+        if (held[i] && held[i + 1] || boxes[i].length == 0 && boxes[i + 1].length == 0) {
+            return;
+        }
+        for (int k = 1; k <= 3; k++) {
+            double t = k / 4.0;
+            Vec3 from = start[i].lerp(start[i + 1], t), to = nodes[i].lerp(nodes[i + 1], t);
+            Vec3 at = CableSolids.sweep(from, to, boxes[i]);
+            if (at.equals(to)) {
+                at = CableSolids.sweep(from, to, boxes[i + 1]);
+            }
+            Vec3 d = at.subtract(to);
+            if (d.lengthSqr() < 1.0E-10) {
+                continue;
+            }
+            double a = held[i] ? 0 : 1 - t, b = held[i + 1] ? 0 : t, w = a * (1 - t) + b * t;
+            if (!held[i]) {
+                nodes[i] = limit(start[i], nodes[i].add(d.scale(a / w)), boxes[i]);
+            }
+            if (!held[i + 1]) {
+                nodes[i + 1] = limit(start[i + 1], nodes[i + 1].add(d.scale(b / w)), boxes[i + 1]);
+            }
+        }
     }
 
     private void pinAll(Vec3[] lead, Vec3 j0, Vec3 j1) {
@@ -389,61 +476,18 @@ public final class Cable {
     }
 
     /** Lays the whole cable out straight from end {@code end}'s node along {@code dir}, untangling it. */
-    public void relay(int end, Vec3 dir) {
+    public void relay(int end, Vec3 dir, CableSolids solids) {
         Vec3 start = nodes[endNode(end)];
         Vec3 d = dir.multiply(1, 0, 1);
         d = d.lengthSqr() < 1e-6 ? new Vec3(1, 0, 0) : d.normalize();
         for (int k = 0; k < nodes.length; k++) {
             int i = end == 0 ? k : last() - k;
-            nodes[i] = start.add(d.scale(segment * k)).add(0, k == 0 ? 0 : 0.05, 0);
+            Vec3 to = start.add(d.scale(segment * k)).add(0, k == 0 ? 0 : 0.05, 0);
+            nodes[i] = k == 0 ? start : solids.move(nodes[end == 0 ? i - 1 : i + 1], to);
             previous[i] = nodes[i];
             pins[i] = null;
         }
         strain = 0;
-        ghost = 0;
-    }
-
-    private static boolean resting(Level level, Vec3 p) {
-        return solidAt(level, new Vec3(p.x, p.y - RADIUS - 0.03, p.z)) != null;
-    }
-
-    /** Top of the collision box containing {@code p}, or null. */
-    private static Double solidAt(Level level, Vec3 p) {
-        BlockPos pos = BlockPos.containing(p);
-        if (!level.isLoaded(pos)) {
-            return (double) pos.getY() + 1; // hold still at unloaded edges
-        }
-        BlockState state = level.getBlockState(pos);
-        if (state.isAir()) {
-            return null;
-        }
-        VoxelShape shape = state.getCollisionShape(level, pos);
-        if (shape.isEmpty()) {
-            return null;
-        }
-        Vec3 local = p.subtract(pos.getX(), pos.getY(), pos.getZ());
-        for (var box : shape.toAabbs()) {
-            if (box.contains(local)) {
-                return pos.getY() + box.maxY;
-            }
-        }
-        return null;
-    }
-
-    /** Keeps a node out of blocks: lifts it onto a low surface, or stops it where it came from. */
-    private static Vec3 collide(Level level, Vec3 from, Vec3 to) {
-        Vec3 low = new Vec3(to.x, to.y - RADIUS, to.z);
-        Double top = solidAt(level, low);
-        if (top == null) {
-            return to;
-        }
-        if (top - low.y < 0.55 && solidAt(level, new Vec3(to.x, top + RADIUS + 0.01, to.z)) == null) {
-            return new Vec3(to.x, top + RADIUS, to.z);
-        }
-        // moved sideways into a wall: keep the old horizontal position, still allowed to fall onto it
-        Vec3 back = new Vec3(from.x, to.y, from.z);
-        Double t2 = solidAt(level, new Vec3(back.x, back.y - RADIUS, back.z));
-        return t2 == null ? back : new Vec3(from.x, Math.max(from.y, t2 + RADIUS), from.z);
     }
 
     // ------------------------------------------------------------------ persistence
@@ -536,6 +580,14 @@ public final class Cable {
                     lt.contains("C") ? lt.getInt("C") : Label.BLUE));
         }
         return c;
+    }
+
+    /** A new cable is laid out no further than the first wall. */
+    public void layWithin(CableSolids solids) {
+        for (int i = 1; i < nodes.length; i++) {
+            nodes[i] = solids.move(nodes[i - 1], nodes[i]);
+            previous[i] = nodes[i];
+        }
     }
 
     /** Moves every node by {@code by} (used when an adapter is placed whole). */
