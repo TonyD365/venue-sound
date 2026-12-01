@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.1 (2026-12-01)
 
 - **Speaker audio API** (`dev.tonyd365.venuesound.api.SpeakerAudio`): other mods can listen to the final mixed frame
   of every PA speaker (not in-ear transmitters or intercom stations), for example to feed it to a camera microphone.
