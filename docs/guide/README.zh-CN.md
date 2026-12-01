@@ -13,3 +13,5 @@ Minecraft 1.20.1 和 1.21.1（Fabric）里的真实场馆扩声系统，基于 S
 其他页面目前只有英文版，侧边栏里标了 (EN)：[快速上手](getting-started.md)、[信号链](signal-chain.md)、
 [设备](devices.md)、[调音台](console.md)、[Workbench](workbench.md)、[故障排除](troubleshooting.md)、
 [从源码构建](building.md)。
+
+**手册（书）**：[VenueSound-Manual.zh-CN.pdf](https://github.com/TonyD365/venue-sound/releases/download/v1.3.1/VenueSound-Manual.zh-CN.pdf)，正文在 [docs/manual](../manual/book.zh-CN.md)。
