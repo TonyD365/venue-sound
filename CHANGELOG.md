@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Speaker audio API** (`dev.tonyd365.venuesound.api.SpeakerAudio`): other mods can listen to the final mixed frame
+  of every PA speaker (not in-ear transmitters or intercom stations), for example to feed it to a camera microphone.
+  Nothing changes for players.
+
 ## 1.3.0 (2026-11-30)
 
 - **Quarter-length cables**: Audio Cable (6 blocks), XLR Mic Cable (8), Speaker Cable (8), Multicore Snake (12)
