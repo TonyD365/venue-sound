@@ -11,13 +11,14 @@ Check the chain in order:
 5. MAIN → amplifier IN A/B; amplifier switched on, level up.
 6. Amplifier OUT → speaker INPUT; speaker switched on; you are within its coverage.
 
-## A cable is refused
+## A cable is refused, or in the way
 
-- "would go through a wall": route it along cable clips.
-- "already has a cable": that socket is in use; unplug it with sneak + right-click.
-- A cable won't come out: hold a cable item (any type), sneak, and right-click a socket at either
-  end of it (its OUT or its IN). Clicking the cable itself or the device body does nothing.
-- "too far": each cable has its own reach per run (64–128 blocks, see [cabling](cabling.md#cable-types)); add clips, outlets or a stage box.
+- Read the message: it names the socket, its connector and the cable that fits. Otherwise use an
+  [adapter](cabling.md#joining-cables-extensions-and-adapters).
+- The socket is taken: right-click the plug in it to pull it out.
+- Too short: join two, or use a longer one. See [cabling](cabling.md#cable-types).
+- In a knot: sneak + right-click straightens a plugged-in cable; a second time coils it up.
+- Cables from worlds before 0.3.0: sneak + right-click their socket with any cable item.
 
 ## WATERFrAMES screens and other sounds
 

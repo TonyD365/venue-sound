@@ -398,7 +398,7 @@ whole console.
 | PEAK | | LED |
 | MUTE | on / off | Button |
 | PFL | on / off | Button |
-| Fader | 0-2, middle mark = 0 dB | Hold and drag, or wheel |
+| Fader | Gold mark = 0 dB, +6 dB at the top | Hold and drag, or wheel |
 
 Master section (right end): USB PLAYER display, DELAY knob (effects echo time) and PHONES knob
 beside it, USB buttons |< (previous), > (play), [] (stop), >| (next), the L/R level meter, and
@@ -1080,6 +1080,22 @@ P = any Planks, W = Black Wool, C = Redstone Comparator.
 
 64 blocks long, drawn yellow.
 
+### Quarter-length cables
+
+<img src="../images/book-short-cables.jpg" alt="Long cables beside their quarter-length versions" width="480">
+
+Five cables also come at a quarter of their length, with the same plugs and colours. They stack to 16.
+
+**Recipe** (4 short cables, shapeless): one long cable on its own.
+
+| Short cable | Length |
+|---|---|
+| Audio Cable | 6 blocks |
+| XLR Mic Cable | 8 blocks |
+| Speaker Cable | 8 blocks |
+| Multicore Snake | 12 blocks |
+| Cable Reel | 16 blocks |
+
 ### TRS Extension Cable
 
 <img src="../images/items/trs_extension-icon.png" alt="TRS Extension Cable icon" width="64"> <img src="../images/items/trs_extension.jpg" alt="TRS Extension Cable  in the world" width="480">
@@ -1141,9 +1157,9 @@ N = Iron Nugget.
 **Placing**: right-click any side of any block (not air or liquid). It sticks to that side. You
 can walk through it.
 
-**Use**: while holding a cable that is plugged in at one end, right-click clips one after
-another, then right-click the IN socket. Each clip is a corner of the run; each stretch between
-clips can be as long as the cable's run length.
+**Use**: it marks where a run is fixed. Drag the middle of a cable and right-click a wall, a ceiling
+or a truss to hang it there: a clip isn't needed. Runs laid through clips in worlds from before
+physical cables still work.
 
 ### Wall Outlet
 

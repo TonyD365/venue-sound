@@ -7,6 +7,8 @@ How performers hear themselves on stage, and how the crew talks during a show.
 Floor wedges are speakers on the stage floor, facing the performers. They play an AUX mix, not
 the main mix.
 
+![Wedges face the performers](../images/book-stage.jpg)
+
 1. Place a **Floor Wedge Monitor** in front of the performer, facing them.
 2. Cable the console's **AUX 1** socket (rear side) to an amplifier input, and the amplifier OUT
    to the wedge's **INPUT** with a speaker cable. AUX 1 can also go straight to the wedge.

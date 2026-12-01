@@ -83,10 +83,15 @@ through the whole chain as if it were one cable.
 The Audio, XLR and Speaker cables, the Multicore Snake and the Cable Reel also come at a **quarter of the length**
 (6, 8, 8, 12 and 16 blocks): put the long one on its own in a crafting grid for four short ones.
 
+<img src="../images/book-short-cables.jpg" alt="Long cables beside their quarter-length versions" width="480">
+
 Sockets have genders too: XLR **outputs** (mics, receivers, stage box channels, console MAIN)
 have male pins, so the cable's female end goes there; every input is female. TRS and Speakon
 sockets take plugs. An adapter is a small rigid part: right-click a socket, a surface or a
-cable's head with it to put it on.
+cable's head with it to put it on. On a cable it stays in your hand, ready for the next socket.
+Right-click a placed adapter to pick it up with its cables; sneak + right-click takes it off.
+
+<img src="../images/book-adapter.jpg" alt="An adapter on the end of a microphone cable" width="480">
 
 ## Bundling cables into a snake (breakout)
 

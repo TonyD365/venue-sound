@@ -28,6 +28,8 @@ See [the mixing console](console.md).
 
 ## Rack
 
+![Equalizer, compressor and amplifier](../images/book-rack-run.jpg)
+
 | Device | Use |
 |---|---|
 | Power Amplifier | Power rocker and level knob on the front; IN A/B and OUT 1–4 on the back |

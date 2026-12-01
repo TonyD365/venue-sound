@@ -7,3 +7,4 @@ run/
 .vscode/
 .DS_Store
 bin/
+docs/manual/*.pdf

@@ -22,3 +22,6 @@ A real venue sound system for Minecraft 1.20.1 and 1.21.1 (Fabric), built on Sim
 | [Building from source](building.md) | Gradle, the self-test, the texture scripts |
 
 中文说明见仓库首页的 [README.zh-CN.md](../../README.zh-CN.md)。中文指南：[中文首页](README.zh-CN.md)。
+
+**The manual as a book**: [VenueSound-Manual.pdf](https://github.com/TonyD365/venue-sound/releases/download/v1.3.1/VenueSound-Manual.pdf)
+(81 pages; its text is in [docs/manual](../manual/book.md)).
