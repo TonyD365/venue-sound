@@ -4,8 +4,11 @@ from pypdf import PdfReader
 import tempfile
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); S=tempfile.mkdtemp(); D=R+'/docs'; B=D+'/manual'
 CHROME=os.environ.get('CHROME','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
+ZH='zh' in sys.argv[1:]
+BOOK=B+('/book.zh-CN.md' if ZH else '/book.md'); OUT=B+('/VenueSound-Manual.zh-CN.pdf' if ZH else '/VenueSound-Manual.pdf')
 toc=[]
 def inl(t):
+    t=re.sub(r'(?<=[\u3000-\u9fff\uff00-\uffef]) (?=[\u3000-\u9fff\uff00-\uffef])','',t)
     t=re.sub(r'\[([^\]]+)\]\((https?://[^)]+)\)',r'\1',t); t=re.sub(r'\[([^\]]+)\]\([^)]+\)',r'\1',t)
     codes=[]
     def c(m): codes.append(html.escape(m.group(1))); return '\0%d\0'%(len(codes)-1)
@@ -59,12 +62,14 @@ def conv(md,ref=False):
         if not p: p=[L[i].strip()]; i+=1
         o.append('<p>'+inl(' '.join(p))+'</p>')
     return '\n'.join(o)
-body=conv(open(B+'/book.md').read())
-it=open(D+'/guide/items.md').read()
-it=it[it.index('\n## Sources'):]
+body=conv(open(BOOK,encoding='utf-8').read())
+it=open(D+('/guide/items.zh-CN.md' if ZH else '/guide/items.md'),encoding='utf-8').read()
+it=it[it.index('\n## 信号源' if ZH else '\n## Sources'):]
 # the cable chapter of the book covers what this section repeats
 it=re.sub(r'### How every cable works.*?(?=\n\| Cable \| Ends)','',it,flags=re.S)
+if ZH: it=re.sub(r'### 线材通用用法.*?(?=\n\| 线材|\n\| \[音频线|\n\| 线 \|)','',it,flags=re.S)
 intro='<h1 class=chap>How to read this part</h1><p>Every entry shows the icon, the thing itself, its recipe, its controls and what it connects to. Recipes are a three by three crafting grid, and a dot is an empty slot. Everything is also in the creative tab. A device is placed with its front towards you unless the entry says otherwise. Blue rings are inputs and red rings are outputs.</p>'
+if ZH: intro='<h1 class=chap>怎么看这一部分</h1><p>每个条目都有图标、实物图、配方、控件和接法。配方是三乘三的合成格，点表示空格。所有物品也都在创造模式的物品栏里。除非条目另有说明，设备摆放时正面朝向你。蓝圈是输入，红圈是输出。</p>'
 
 body+=intro+conv(it,True).replace('class="chap"','class="chap" style="break-before:auto;margin-top:12mm"',1)
 css='''@page{size:176mm 250mm;margin:20mm 18mm 20mm;@bottom-center{content:counter(page);font:9pt "Avenir Next";color:#777}}
@@ -82,18 +87,22 @@ li{margin-bottom:1.2mm}.part{page:part;break-before:page;height:200mm;display:fl
 def pdf(h,name):
     open(S+'/'+name+'.html','w').write(h)
     subprocess.run([CHROME,'--headless','--allow-file-access-from-files','--user-data-dir='+S+'/chr','--no-pdf-header-footer','--print-to-pdf='+S+'/'+name+'.pdf','file://'+S+'/'+name+'.html'],capture_output=True)
+IMP='<div class=imp><h2>VenueSound: The Manual</h2><p>First edition, December 2026. For VenueSound 1.3.1.</p><p>VenueSound is made by TonyD365. Project page: github.com/TonyD365/venue-sound</p><p>This is not an official Minecraft product. It is not approved by or associated with Mojang or Microsoft. Other product names belong to their owners and are used only to say what VenueSound works with.</p></div>'
+if ZH: IMP='<div class=imp><h2>VenueSound 使用手册</h2><p>2026 年 12 月第一版，对应 VenueSound 1.3.1。</p><p>VenueSound 由 TonyD365 制作。项目主页：github.com/TonyD365/venue-sound</p><p>本手册不是 Minecraft 官方产品，未获 Mojang 或 Microsoft 认可，也与其无关。其他产品名称归各自所有者，仅用于说明 VenueSound 能与什么配合使用。</p></div>'
+SUB=('使用手册','1.3.1 版，适用于 Minecraft 1.20.1 和 1.21.1') if ZH else ('The Manual','Version 1.3.1 for Minecraft 1.20.1 and 1.21.1')
+if ZH: css+='body,p,td,li{font-family:"Songti SC","STSong",serif}h1,h2,h3,h4,th,figcaption,.toc,aside,.cover{font-family:"PingFang SC","Avenir Next",sans-serif}b{font-family:"PingFang SC",sans-serif;font-weight:600}'
 def build(pages):
     from pypdf import PdfWriter
-    t='<div class=toc><h1>Contents</h1>'+''.join(f'<a class=l{n} href="#{i}"><span>{html.escape(x)}</span><i></i><span>{pages.get(i,"")}</span></a>' for n,x,i in toc)+'</div>'
-    h=f'<!doctype html><html lang=en><meta charset=utf-8><title>VenueSound Manual</title><style>{css}</style><div class=imp><h2>VenueSound: The Manual</h2><p>First edition, December 2026. For VenueSound 1.3.1.</p><p>VenueSound is made by TonyD365. Project page: github.com/TonyD365/venue-sound</p><p>This is not an official Minecraft product. It is not approved by or associated with Mojang or Microsoft. Other product names belong to their owners and are used only to say what VenueSound works with.</p></div>{t}{body}</html>'
+    t='<div class=toc><h1>'+('目录' if ZH else 'Contents')+'</h1>'+''.join(f'<a class=l{n} href="#{i}"><span>{html.escape(x)}</span><i></i><span>{pages.get(i,"")}</span></a>' for n,x,i in toc)+'</div>'
+    h=f'<!doctype html><html lang={"zh-CN" if ZH else "en"}><meta charset=utf-8><title>VenueSound Manual</title><style>{css}</style>{IMP}{t}{body}</html>'
     pdf(h,'book')
-    pdf(f'<!doctype html><meta charset=utf-8><style>@page{{size:176mm 250mm;margin:0}}body{{margin:0}}{css[css.index(".cover{"):css.index(".imp{")].replace("page:cover;","")}</style><div class=cover><h1>VenueSound</h1><p>The Manual</p><small>Version 1.3.1 for Minecraft 1.20.1 and 1.21.1</small><img src="file://{D}/images/book-desk.jpg"></div>','cover')
+    pdf(f'<!doctype html><meta charset=utf-8><style>@page{{size:176mm 250mm;margin:0}}body{{margin:0}}{css[css.index(".cover{"):css.index(".imp{")].replace("page:cover;","")}</style><div class=cover><h1>VenueSound</h1><p>{SUB[0]}</p><small>{SUB[1]}</small><img src="file://{D}/images/book-desk.jpg"></div>','cover')
     w=PdfWriter(clone_from=S+'/book.pdf'); w.insert_page(PdfReader(S+'/cover.pdf').pages[0],0)
     for n,x,i in toc:
         if i in pages and n==0: par=w.add_outline_item(title=x,page_number=pages[i])
         elif i in pages and n==1: w.add_outline_item(title=x,page_number=pages[i],parent=par)
-    w.add_metadata({'/Title':'VenueSound: The Manual','/Author':'TonyD365'}); w.write(B+'/VenueSound-Manual.pdf')
-    return PdfReader(B+'/VenueSound-Manual.pdf')
+    w.add_metadata({'/Title':'VenueSound 使用手册' if ZH else 'VenueSound: The Manual','/Author':'TonyD365'}); w.write(OUT)
+    return PdfReader(OUT)
 r=build({}); d=r.named_destinations; pg={}
 for k,v in d.items(): pg[k.lstrip('/')]=r.get_destination_page_number(v)
 print(len(r.pages),'pages',len(pg),'dests',len(toc),'entries')

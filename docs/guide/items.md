@@ -260,8 +260,7 @@ walk through it. No controls.
 
 **Sockets**: OUT, on any side (right-click anywhere on the mic).
 
-**Hookups**: [XLR Mic Cable](#xlr-mic-cable), usually along [cable clips](#cable-clip) on the
-ceiling, to a console IN.
+**Hookups**: [XLR Mic Cable](#xlr-mic-cable), hung along the ceiling, to a console IN.
 
 ### Wired Condenser Microphone
 
@@ -710,8 +709,7 @@ C = Chain, P = any Planks, N = Note Block.
 | INPUT | IN | Back |
 | Power switch, coverage knob | | Back |
 
-**Hookups**: amplifier OUT → INPUT with [Speaker Cable](#speaker-cable), along
-[cable clips](#cable-clip) up the truss.
+**Hookups**: amplifier OUT → INPUT with [Speaker Cable](#speaker-cable), hung along the truss.
 
 ### Truss Hanging Point
 

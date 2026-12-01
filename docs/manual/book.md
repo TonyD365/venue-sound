@@ -51,7 +51,7 @@ This takes about twenty minutes in a creative world. Open the **VenueSound** tab
 
 You need a **Mixing Console VS-12** (leave three by two blocks free), a **Power Amplifier**, two **PA Speaker Cabinets** facing the audience, one **Wireless Receiver** and one **Wireless Microphone**. The console and speaker sockets are at the back, so leave room to walk behind them.
 
-![The back of an amplifier: inputs, outputs and the power switch](amplifier-back.jpg)
+![The back of an amplifier. The power switch is on the front](amplifier-back.jpg)
 
 ## Connect them
 
@@ -65,7 +65,7 @@ Right-click a socket with a cable, walk to the other device, and right-click the
 | Amplifier **OUT 1** | Left speaker **INPUT** | Speaker Cable |
 | Amplifier **OUT 3** | Right speaker **INPUT** | Speaker Cable |
 
-![Cables have real plugs, and lie where you drop them](cables.jpg)
+![Four kinds of cable, each with its own plug: XLR, jack, Speakon and multicore](cables.jpg)
 
 ## Switch on and check
 
@@ -240,7 +240,7 @@ Put main speakers **in front of** the microphones, level with the edge of the st
 
 Each has a power switch and a **coverage** knob on its back, from 16 to 128 blocks. Set the main speakers to reach the last row and no further, and keep wedges small so that the audience doesn't hear them.
 
-![More of the range](pro-gear-2.jpg)
+![Array module, PA cabinet, subwoofer, wedge, in-ear transmitter and intercom station, with a concert stack behind](pro-gear-2.jpg)
 
 # Part III. Running a Show {part}
 
