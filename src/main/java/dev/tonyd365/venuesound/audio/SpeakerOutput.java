@@ -109,7 +109,25 @@ public final class SpeakerOutput implements Supplier<short[]> {
     }
 
     @Override
-    public synchronized short[] get() {
+    public short[] get() {
+        short[] frame;
+        boolean talking;
+        synchronized (this) {
+            frame = mixFrame();
+            talking = lastHadSound;
+        }
+        // listeners (other mods) hear what the speaker plays, outside the lock; not in-ear transmitters or intercoms
+        if (frame != null && talking && heightOff > IEM && dev.tonyd365.venuesound.api.SpeakerAudio.hasListeners()) {
+            dev.tonyd365.venuesound.api.SpeakerAudio.dispatch(level, pos.pos(), pos.pos().getX() + 0.5D, pos.pos().getY() + heightOff,
+                    pos.pos().getZ() + 0.5D, range, frame);
+        }
+        return frame;
+    }
+
+    private boolean lastHadSound;
+
+    private short[] mixFrame() {
+        lastHadSound = false;
         List<short[]> frames = new ArrayList<>();
         Iterator<Map.Entry<UUID, ArrayDeque<short[]>>> it = queues.entrySet().iterator();
         while (it.hasNext()) {
@@ -131,6 +149,7 @@ public final class SpeakerOutput implements Supplier<short[]> {
         if (frames.isEmpty()) {
             return new short[960];
         }
+        lastHadSound = true;
         return AudioMath.mix(frames);
     }
 
