@@ -6,7 +6,7 @@ VenueSound puts a working sound system in Minecraft. A singer talks into a micro
 
 It carries real voices, through Simple Voice Chat, together with music files, jukeboxes, note blocks and video screens. It suits theatres, concerts, conferences, churches and any build where people should be heard at the back.
 
-This manual covers VenueSound **1.3.1** for Minecraft **1.20.1** and **1.21.1** on Fabric. Part I gets sound out of a speaker. Part II explains the equipment. Part III is about running shows. Part IV lists every item and block.
+This manual covers VenueSound **1.3.1** for Minecraft **1.20.1** and **1.21.1** on Fabric. Part I gets sound out of a speaker. Part II explains the equipment. Part III explains the mixing console in depth, Part IV is about running shows, and Part V lists every item and block.
 
 > **If you read only one page,** read the signal chain in the next chapter. Almost every problem on stage is a break somewhere in that chain.
 
@@ -74,7 +74,7 @@ Right-click a socket with a cable, walk to the other device, and right-click the
 3. Raise fader **1** to the gold mark, then both red **MAIN** faders.
 4. Hold the microphone and talk.
 
-The MAIN meters should move as you speak. If the red **PEAK** light on your channel keeps flashing, turn **GAIN** down. If you hear nothing, go to *When something goes wrong*, near the end of Part III.
+The MAIN meters should move as you speak. If the red **PEAK** light on your channel keeps flashing, turn **GAIN** down. If you hear nothing, go to *When something goes wrong*, near the end of Part IV.
 
 ![Point at a control and its value appears under the crosshair](console-hud.jpg)
 
@@ -197,13 +197,7 @@ Here are the USB player, the echo's return and delay time, the +48V button, the 
 
 ![The sockets are on the rear side, facing the stage](console-rear.jpg)
 
-## A method for setting levels
-
-1. Pull everything down. Set the EQ flat and PAN to the middle.
-2. Ask one performer to play or sing as loudly as they will in the show. Raise **GAIN** until PEAK flickers, then go back a little.
-3. Bring both MAIN faders to 0 dB, and raise the channel until it sits right in the room.
-4. Do the same for the others, one at a time.
-5. Correct tone last, and cut before you boost: a little less LOW clears up most voices.
+Part III explains every control, and how to set levels.
 
 ## The VS-24
 
@@ -242,7 +236,344 @@ Each has a power switch and a **coverage** knob on its back, from 16 to 128 bloc
 
 ![Array module, PA cabinet, subwoofer, wedge, in-ear transmitter and intercom station, with a concert stack behind](pro-gear-2.jpg)
 
-# Part III. Running a Show {part}
+# Part III. The Mixing Console in Depth {part}
+
+# What a console does
+
+A console does four jobs at once, and good mixing is knowing which job you are doing.
+
+1. **It makes every source the same strength.** That is gain.
+2. **It shapes each one.** That is equalization.
+3. **It adds them together in proportion.** That is the faders.
+4. **It sends different sums to different places.** Those are the buses: MAIN for the house, AUX for the performers.
+
+The first two happen once per channel and everything else inherits them. The last two can differ for every listener. Get them in that order, and the rest of the show is easy.
+
+## Two desks
+
+| | VS-12 | VS-24 |
+|---|---|---|
+| Size | 3 x 2 blocks | 5 x 2 blocks |
+| Mono strips | 8 | 16 |
+| Stereo strips | 2, the first is the USB player | 4, the first is the USB player |
+| AUX mixes | 2 | 8 |
+| AUX masters | Faders | Knobs |
+| Scenes | None | 8, on a touch screen |
+| Outputs | MAIN L, R, AUX 1, 2 | MAIN L, R, AUX 1 to 8 |
+
+Strip for strip they sound alike. Choose the VS-24 when you need more inputs, more than two monitor mixes, or scenes.
+
+> **A new console is live.** Channel faders and MAIN start at 0 dB, GAIN in the middle and everything else flat. Pull MAIN down before you switch the amplifier on.
+
+# Signal flow
+
+This is the path through one strip, in the true order. Almost every question about a console is answered by finding your control on it.
+
+```
+input socket
+   |
+ MUTE  ...... on: the channel stops here, for every output
+   |
+ GAIN + EQ (LOW, MID, HI) ........ the PEAK light looks here
+   |
+   +-----> AUX knobs ---> AUX masters ---> AUX OUT
+   |       (before the fader)
+ FADER
+   |
+   +-----> EFX knob ----> echo --> EFX fader --> MAIN only
+   |
+ PAN
+   |
+ MAIN L / MAIN R faders ------------------> MAIN OUT, meters
+```
+
+## What follows from it
+
+| Fact | What it means for you |
+|---|---|
+| MUTE comes first | It silences the channel in the house, in every monitor and in the echo |
+| AUX is **after** GAIN and EQ | Changing either changes what the performers hear |
+| AUX is **before** the fader | Moving the fader never does |
+| EFX is **after** the fader | Pull the fader down and its echo goes too |
+| The echo returns to MAIN only | Performers never hear it in their monitors |
+| PAN acts on MAIN only | Monitors are not panned |
+| MAIN faders don't touch AUX | Bring the house down and the monitors carry on |
+
+The second line is the one that catches people. **Never change GAIN in the middle of a song.** In the house you can correct with the fader, but every monitor mix has jumped as well.
+
+# Gain structure
+
+Gain structure means keeping the signal strong at every step and too strong at none. Set it once, at the source, and leave it.
+
+## The GAIN knob
+
+GAIN runs from silence through 0 dB in the middle to +6 dB. One click is a tenth of unity.
+
+| Position | Level |
+|---|---|
+| Fully right | +6 dB |
+| Three quarters | +3.5 dB |
+| Middle | 0 dB |
+| A quarter | -6 dB |
+| Fully left | Off |
+
+## PEAK and the meters
+
+**PEAK** lights for half a second when the channel, after GAIN and EQ, comes within about 1 dB of full scale. **The MAIN meters** show what leaves the desk:
+
+| Light | Level | Read it as |
+|---|---|---|
+| 1 to 5, green | -42 to -18 dBFS | Speech at rest, background music |
+| 6 and 7, yellow | -12 and -6 dBFS | Where a loud show should live |
+| 8, red | -3 dBFS | Stop and turn something down |
+
+The lights are 6 dB apart, and the red one is 3 dB above the last yellow. Two sources that each look safe can overload together, so watch the meters with everybody playing.
+
+## What the cable decides
+
+The desk changes the level by the **plug** you use. An XLR plug in a combo socket is a microphone input. A jack in the same socket is a line input.
+
+| Into the combo socket | Result |
+|---|---|
+| Microphone by XLR | Correct |
+| Player by jack | Correct |
+| Player by XLR | About 12 dB too hot. Use the jack, or turn GAIN well down |
+| Microphone by jack adapter | About 26 dB too quiet, and no phantom power |
+
+## Setting gain, step by step
+
+1. MUTE every other channel. Pull MAIN down.
+2. Set the EQ flat.
+3. Ask for the **loudest** moment of the show, not for "one, two".
+4. Turn GAIN up until PEAK flickers, then back by one or two clicks.
+5. Do this for all channels, and only then raise MAIN.
+
+# Equalization
+
+Each strip has three bands, from -12 to +12 dB in steps of 2.
+
+| Knob | Shape | Frequency | What lives there |
+|---|---|---|---|
+| **LOW** | Shelf | 120 Hz and below | Warmth, boom, footsteps, handling noise |
+| **MID** | Bell | Around 1 kHz | The words, but also the nose and the honk |
+| **HI** | Shelf | 8 kHz and above | Air, consonants, hiss |
+
+A **shelf** moves everything beyond its frequency. A **bell** moves a hump round its centre and leaves both ends alone.
+
+## How to use it
+
+- **Cut first.** If something is unclear, find what covers it and reduce that. Boosting uses up headroom and makes PEAK light.
+- **Move one knob at a time,** by at least 4 dB. Then reduce it to half of what sounded right.
+- **Switch it off to compare.** Return the knob to the middle: if you can't hear the difference, leave it there.
+- **Listen in the mix,** not alone. A voice that is thin alone is often perfect with the band.
+
+## Starting points
+
+| Source | LOW | MID | HI |
+|---|---|---|---|
+| Spoken voice | -6 | +2 | +2 |
+| Lead singer | -4 | 0 | +4 |
+| Headset or lavalier | -6 | -2 | +2 |
+| Choir, hanging microphone | -8 | 0 | +2 |
+| Lectern | -8 | +2 | 0 |
+| Background music under speech | 0 | -6 | 0 |
+| Video sound | -2 | +2 | 0 |
+
+These are for the first minute only. The room decides.
+
+> **Room or channel?** If every voice booms, the room booms: correct it once with a Graphic Equalizer on MAIN, not eight times on the strips. Its seven sliders work as three groups: 63 and 160 together, 400 to 2.5K together, 6.3K and 16K together. Move the sliders of a group alike.
+
+# Faders, pan and mute
+
+## The fader law
+
+The scale beside a fader is in decibels, and the spacing is deliberately uneven.
+
+| Position | Level |
+|---|---|
+| Top | +6 dB |
+| Gold mark, three quarters up | 0 dB |
+| Halfway | -10 dB |
+| A quarter up | -30 dB |
+| Near the bottom | -60 dB |
+| Bottom | Off |
+
+Between -10 and +6 dB a small movement makes a small change, so that is where to work. If your faders all sit at the bottom, your gain is too high. If they are all at the top, it is too low. Clicks near the gold mark snap to 0 dB.
+
+Some numbers worth knowing by heart: **1 dB** is barely noticed, **3 dB** is a clear step, **6 dB** is double the signal, and **10 dB** sounds about twice as loud.
+
+## Pan
+
+In the middle both sides play at full level. Turning towards one side only lowers the other. Use it lightly: somebody sitting at the left hears mostly the left speaker, so a singer panned hard right is gone for half of the audience. Keep voices in the middle and spread music, choirs and effects.
+
+The two MAIN faders are separate. Move them together, unless the room is lopsided.
+
+## Mute
+
+Muting is how you keep a stage quiet: an open microphone nobody is using adds noise and spill. **Mute everybody who is not on stage,** and open a channel just before its first word. The PFL button lights, and you can use it as a marker for the next cue, but it doesn't send the channel anywhere. The PHONES knob is likewise not connected to anything you can hear.
+
+# Monitor mixes
+
+An AUX bus is a second console hidden inside the first. Each AUX knob is a small fader of its own.
+
+## Building a mix
+
+1. Set gain first. All monitors depend on it.
+2. Start from zero, with the AUX master at its normal position.
+3. Bring up the performer's **own** voice until they nod.
+4. Add only what they need for pitch and time.
+5. When they ask for "more", first ask what to take **down**.
+
+## Who usually wants what
+
+| Performer | Own | Others |
+|---|---|---|
+| Lead singer | Loud | Music, a little choir |
+| Choir | Little | Piano or music, lead singer |
+| Actor | None or little | Music and cues |
+| Presenter | None | Video sound |
+| Musician | Medium | Rhythm, lead singer |
+
+## Assigning the buses
+
+| Desk | A working plan |
+|---|---|
+| VS-12 | AUX 1 for the front wedges, AUX 2 for in-ears or the crew's programme |
+| VS-24 | 1 and 2 front wedges, 3 and 4 sides, 5 to 7 in-ears, 8 for the crew |
+
+Write it down: the number on the AUX knob is all you will see in the dark.
+
+A performer's monitor has no echo, because the echo returns to MAIN. If a singer needs some, put an **Effects Processor** in the cable run to their monitor.
+
+# The echo
+
+The effects unit is one echo shared by the whole console. Three controls matter.
+
+| Control | What it does |
+|---|---|
+| **EFX** on the strip | How much of this channel goes in |
+| **DELAY** | Time between repeats: 80 to 580 ms |
+| **EFX** fader | How much comes back, into MAIN |
+
+Each repeat is a little over a third as loud as the last, so it dies away by itself. The EFX fader starts at half, and all EFX knobs at zero: nothing is heard until you turn one.
+
+| Want | DELAY | EFX |
+|---|---|---|
+| A little size on a voice | Left, 80 to 150 ms | 2 to 3 clicks |
+| A ballad | Middle, about 330 ms | 3 to 4 clicks |
+| A special effect | Right, 580 ms | 6 clicks or more |
+
+Set the time to the music: at 120 beats per minute an eighth note is 250 ms. Take echo **off** for speech. During applause or dialogue, pull the EFX fader down.
+
+# Inputs, USB and stage boxes
+
+## Which strip is which
+
+On the VS-12, strips 1 to 8 are mono, 9/10 is the USB player and 11/12 is a stereo input. On the VS-24, 1 to 16 are mono, 17/18 is USB, and 19/20 to 23/24 are stereo inputs. Sound files are mixed to mono when they are loaded, so a "stereo" strip carries one signal: place it with PAN.
+
+## The USB player
+
+It reads the same files as the Media Deck. **Prev** and **next** choose a track, and while one is playing they start the new one at once. Treat its strip like any other, MUTE included. Files are limited to four minutes.
+
+## Stage boxes
+
+A box's channel 1 lands on the strip you plug the snake into, channel 2 on the next one, and so on. The USB strip is skipped. Plug an 8-channel box into **IN 1** of a VS-12 and all eight fit. A 16-channel box belongs on a VS-24.
+
+## Phantom power
+
+One +48V button feeds the whole desk. Switch it on **before** raising faders. It isn't stored in scenes, so check it by hand at every show.
+
+# Scenes on the VS-24
+
+A scene is a photograph of the mix: gain, EQ, pan, mutes, all sends, faders and masters. It leaves out +48V and PHONES.
+
+| To do | Press |
+|---|---|
+| Choose a scene | Its line on the screen |
+| Save the desk into it | STORE, which overwrites without asking |
+| Bring it back | RECALL, which is immediate |
+
+An empty scene does nothing when recalled. The screen marks the one stored or recalled last, not whether you have moved anything since.
+
+## Using them in a show
+
+1. Do the soundcheck, then **STORE** it as scene 1. This is your safety net.
+2. Build every other scene by recalling 1 and changing it, so that gains stay the same.
+3. Give each scene a purpose: walk-in, opening, dialogue, song, interval, finale.
+4. Recall in a pause. Everything jumps at once, including MAIN and the monitors.
+5. After improving a scene, STORE it again **in the same slot**. Look twice at which line is selected.
+
+Because GAIN is stored too, a scene made before a microphone was changed brings the old gain back. After any change of gain, store it again in all scenes.
+
+# A complete soundcheck
+
+Allow half an hour with performers, less when you know the show.
+
+1. **Line check, without performers.** Tap or speak into each microphone and see its own strip respond. Label the cables.
+2. **House first.** Play music you know well through MAIN. Walk the room. Correct it with the Graphic Equalizer and the coverage knobs.
+3. **Gain** for each performer, at show level.
+4. **Monitors** before the house mix: what comes off the stage is part of what the audience hears.
+5. **EQ**, starting with LOW.
+6. **Faders**, with the lead voice at 0 dB and everything else built round it.
+7. **Echo**, last and least.
+8. **The loudest and quietest moments** of the show, in full.
+9. **STORE** (VS-24), or write the settings down.
+10. Faders down, channels muted.
+
+# Operating a show
+
+## The habits of a good operator
+
+- Keep a hand on the next fader, not on the last one.
+- Open a microphone a breath before the line and close it after the last word.
+- Mix from the audience's seat. The sound beside the stage is not theirs.
+- If nothing is wrong, touch nothing.
+- One change, then listen.
+
+## Four situations
+
+| Situation | How to mix it |
+|---|---|
+| **Musical theatre** | Every actor has a channel. Only the ones speaking are open. Follow the script, line by line |
+| **Conference** | Lectern and headsets with LOW cut, music at -20 dB under speech, video on its own strip |
+| **Concert** | Lead voice on top, rhythm steady, solos up 3 dB and back again |
+| **Ceremony** | Two microphones for everything important. Nothing on AUX that can feed the audience by mistake |
+
+## When it goes wrong in front of an audience
+
+| You hear | Do this, in this order |
+|---|---|
+| Distortion | Look for PEAK. Its GAIN down. None lit: MAIN down |
+| A voice has gone | MUTE? Fader? Then change the microphone, and find out why later |
+| Everything has gone | Meters moving? Then amplifiers. Not moving? MAIN, then +48V, then whether somebody recalled a scene |
+| Too loud | Both MAIN faders, by 3 dB |
+| Only the monitors are wrong | AUX knobs and masters. Never GAIN |
+| Echo left on | The EFX fader, to the bottom |
+
+## Limits worth knowing
+
+- A console can't be plugged into another one. Use stage boxes to bring inputs together.
+- MAIN and AUX are the only buses: there are no groups.
+- There is no compressor on a strip. Put one in the run to the desk, or on MAIN. A processor in front of the desk blocks phantom power.
+- The desk must be in a loaded chunk, like everything else in the chain.
+
+# Quick reference
+
+| Control | Range | Starts at | Step |
+|---|---|---|---|
+| GAIN | Off to +6 dB | 0 dB | 0.1 of unity |
+| HI, MID, LOW | -12 to +12 dB | 0 | 2 dB |
+| AUX, EFX | Off to full | Off | a tenth |
+| PAN | Left to right | Middle | a fifth of one side |
+| Channel fader | Off to +6 dB | 0 dB | |
+| MAIN L, R | Off to +6 dB | 0 dB | |
+| AUX master, VS-12 | Off to +6 dB | 0 dB | |
+| AUX master, VS-24 | Off to full | Full | a tenth |
+| EFX fader | Off to +6 dB | -6 dB | |
+| DELAY | 80 to 580 ms | 280 ms | 50 ms |
+| MUTE, PFL, +48V | On, off | Off | |
+
+# Part IV. Running a Show {part}
 
 # Monitors
 
@@ -398,4 +729,4 @@ Open an issue at `github.com/TonyD365/venue-sound/issues` with the Minecraft and
 | **TRS** | The 6.35 mm jack |
 | **XLR** | The round three-pin plug used for microphones |
 
-# Part IV. Item Reference {part}
+# Part V. Item Reference {part}
