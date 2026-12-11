@@ -9,7 +9,7 @@ pluginManagement {
 
 plugins {
     // One source tree for every Minecraft version: https://stonecutter.kikugie.dev/
-    id("dev.kikugie.stonecutter") version "0.10"
+    id("dev.kikugie.stonecutter") version "0.10.1"
     // Applies fabric-loom-remap (obfuscated 1.20.1 and 1.21.1) or fabric-loom (unobfuscated 26.x)
     // from one build script: https://codeberg.org/KikuGie/loom-back-compat
     id("dev.kikugie.loom-back-compat") version "0.4.3"
